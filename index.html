@@ -144,7 +144,7 @@ input[type=time]{background:var(--card2);border:0;border-radius:8px;padding:6px 
 "use strict";
 const KEY="vfv.state.v1";
 const FONTS={hamd:{css:'"QHamd",serif',name:"Türkisch",desc:"Shaikh Hamdullah Mushaf (Diyanet), türkische Schreibweise",tr:1},hafs:{css:'"QHafs",serif',name:"Medina",desc:"KFGQPC Uthmanic Hafs, Medina-Schreibweise"},amiri:{css:'"QAmiri",serif',name:"Klassisch",desc:"Amiri Quran, Medina-Schreibweise"},sch:{css:'"QSch",serif',name:"Schlicht",desc:"Scheherazade New, Medina-Schreibweise"}};
-const DEF={pos:0,perDay:5,streak:0,lastDate:"",today:"",n:0,layers:{ar:1,lat:1,tr:1,de:1},review:0,noteLang:"de",font:"hamd",fontMig:1,arSize:30,txSize:17,theme:"system",time:"07:30",tab:"read",installHint:1};
+const DEF={pos:0,perDay:5,streak:0,lastDate:"",today:"",n:0,layers:{ar:1,lat:1,tr:1,de:1,mk:1},review:0,noteLang:"de",font:"hamd",fontMig:1,arSize:30,txSize:17,theme:"system",time:"07:30",tab:"read",installHint:1};
 let S=load(),D=null,view=S.tab||"read",anim=false,query="";
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -212,6 +212,7 @@ function renderRead(){const L=S.pos<D.v.length?loc(S.pos):null,pct=S.pos/D.v.len
   if(lay.lat)parts.push(`<section class="card"><p class="lbl">Lautschrift</p><p class="lat">${esc(v[1]).replace(/\(([^)]*)\)/g,"<em>($1)</em>")}</p></section>`);
   if(lay.tr)parts.push(`<section class="card"><p class="lbl"><span>Türkçe</span><span>Diyanet</span></p><p class="txt" lang="tr">${esc(g[3]).replace(/\[(\d+)\]/g,"<sup>$1</sup>")}</p>${g[1]!==g[2]?`<p class="grp">Gemeinsam übersetzt: Verse ${g[1]} bis ${g[2]}</p>`:""}</section>`);
   if(lay.de)parts.push(`<section class="card"><p class="lbl"><span>Deutsch</span><span>Henning</span></p><p class="txt" lang="de">${esc(v[2])}</p></section>`);
+  if(lay.mk&&v[5])parts.push(`<section class="card"><p class="lbl"><span>Makedonski</span><span>Hasan Gilo</span></p><p class="txt" lang="mk">${esc(v[5])}</p></section>`);
   if(!parts.length)parts.push(`<div class="card"><p class="txt">Alle Ebenen sind ausgeblendet. Schalte sie in den Einstellungen wieder ein.</p></div>`);
   body=`<div class="verse${anim?" in":""}">${parts.join("")}</div>`}
  anim=false;
@@ -257,7 +258,7 @@ function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class=
  app.innerHTML=`<div class="screen"><main class="wrap"><h1 class="ttl">Einstellungen</h1>
  <div><p class="ghead">Tagesziel</p><div class="group"><div class="row"><span class="grow">Verse pro Tag</span><span class="step"><button id="dm" aria-label="weniger">−</button><output id="dv">${S.perDay}</output><button id="dp" aria-label="mehr">+</button></span></div>
  <div class="row"><span class="grow">Voraussichtlich fertig</span><span class="val" id="dur">${dur(daysLeft())}</span></div></div></div>
- <div><p class="ghead">Ebenen</p><div class="group">${L("ar","Arabisch")}${L("lat","Lautschrift")}${L("tr","Türkisch (Diyanet)")}${L("de","Deutsch (Henning)")}</div></div>
+ <div><p class="ghead">Ebenen</p><div class="group">${L("ar","Arabisch")}${L("lat","Lautschrift")}${L("tr","Türkisch (Diyanet)")}${L("de","Deutsch (Henning)")}${D.v[0][5]?L("mk","Mazedonisch (Hasan Gilo)"):""}</div></div>
  <div><p class="ghead">Arabische Schrift</p><div class="group"><div class="row" style="display:block">${seg("fs",Object.entries(FONTS).filter(([k])=>k!=="hamd"||hasHamd()).map(([k,f])=>[k,f.name]),curFont())}<div class="fontprev" lang="ar">${esc(arText(D.v[1]))}</div></div>
  <div class="row" style="display:block"><span>Größe Arabisch</span><input type="range" id="as" min="22" max="46" step="1" value="${S.arSize}" aria-label="Größe Arabisch"></div>
  <div class="row" style="display:block"><span>Größe Text</span><input type="range" id="ts" min="14" max="24" step="1" value="${S.txSize}" aria-label="Größe Text"></div></div>
@@ -272,8 +273,8 @@ function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class=
  <label class="row file"><span class="grow" style="color:var(--accent)">Fortschritt wiederherstellen</span><input type="file" id="rst" accept=".json,application/json"></label>
  <button class="row" id="reset"><span class="grow danger">Fortschritt zurücksetzen</span></button></div>
  <p class="gfoot">Dein Fortschritt bleibt auf diesem iPhone gespeichert. Sichere ihn ab und zu, bevor du Safari-Daten löschst.</p></div>
- <div><p class="ghead">Quellen</p><div class="group"><div class="row"><span class="grow smeta" style="font-size:14px">Arabischer Text und Lautschrift: Tanzil / quran-api. Türkisch und Erklärungen: Diyanet Kur'an-ı Kerim Meali. Deutsch: Max Henning. Arabisch in türkischer Schreibweise: Diyanet-Mushaf (alperenugus/Kuran, CC BY 4.0). Schriften: Shaikh Hamdullah Mushaf (Diyanet), King Fahd Complex (KFGQPC), Amiri, Scheherazade (SIL).</span></div></div></div>
- <p class="gfoot" style="text-align:center">App-Version 4</p></main></div>${tabs()}`;
+ <div><p class="ghead">Quellen</p><div class="group"><div class="row"><span class="grow smeta" style="font-size:14px">Arabischer Text und Lautschrift: Tanzil / quran-api. Türkisch und Erklärungen: Diyanet Kur'an-ı Kerim Meali. Deutsch: Max Henning. Mazedonisch (lateinisch): Hasan Gilo. Arabisch in türkischer Schreibweise: Diyanet-Mushaf (alperenugus/Kuran, CC BY 4.0). Schriften: Shaikh Hamdullah Mushaf (Diyanet), King Fahd Complex (KFGQPC), Amiri, Scheherazade (SIL).</span></div></div></div>
+ <p class="gfoot" style="text-align:center">App-Version 5</p></main></div>${tabs()}`;
  $("#dm").onclick=()=>setDay(-1);$("#dp").onclick=()=>setDay(1);
  document.querySelectorAll("[data-lay]").forEach(c=>c.onchange=()=>{S.layers[c.dataset.lay]=c.checked?1:0;save()});
  document.querySelectorAll("#fs [data-v]").forEach(b=>b.onclick=()=>{S.font=b.dataset.v;save();renderSet()});
