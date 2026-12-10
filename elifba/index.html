@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elif-Ba auf Deutsch</title>
+<meta name="claude:search" content="Eine Lern-App zum Koranlesen nach der klassischen Elif-Ba-Methode mit deutschen Erklärungen. Man lernt Schritt für Schritt die arabischen Buchstaben, ihre Formen, Vokalzeichen, Sukun, Schadda, Tanwin und lange Vokale, hört sie über die Sprachausgabe und übt im Quiz. Grünes Design mit Gold und großer arabischer Schrift, Fortschritt pro Lektion. Ähnlich einer Lesefibel oder einem Alphabet-Trainer.">
+<meta name="theme-color" content="#0e5a43">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Elif-Ba">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>@font-face{font-family:Amiri;src:url(../fonts/amiri.woff2) format("woff2");font-display:swap}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig und ermutigend, wie ein guter Hoca
+   IDEA: das Elif-Ba-Heft mit der Tafel des Lehrers
+   PICTURE: grüne Tafel mit dem aktuellen Zeichen, darunter das Raster der Karten
+   COLOUR/TYPE: Moscheegrün, Gold als Akzent, Weiß; Amiri für Arabisch, Figtree für Deutsch
+   LAYOUT: eine Spalte bis 760px, Tafel klebt oben, Üben-Knopf unten */
+:root{color-scheme:light dark;--bg:light-dark(#f5f7f3,#0a1411);--card:light-dark(#fff,#11201b);--ink:light-dark(#11201a,#e7eee9);--mute:light-dark(#56665e,#9aada3);--line:light-dark(#dde5de,#1f342d);--g:light-dark(#0e5a43,#3aa37f);--gold:#c99a2e;--ok:light-dark(#1d7a4f,#4cc28a);--bad:light-dark(#b3402f,#ef7a64);--tafel:linear-gradient(160deg,#0f5c45,#093a2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ar{font-family:Amiri,"Geeza Pro","Noto Naskh Arabic",serif;direction:rtl;line-height:1.9}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{background:var(--tafel);color:#fff;padding:22px max(4vw,16px) 26px}
+.hero .in{max-width:760px;margin:0 auto}
+.hero .big{font-size:clamp(68px,19vw,116px);color:var(--gold);line-height:1.35;text-align:right;margin:0}
+.hero h1{font-size:clamp(32px,7vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.hero p{margin:0;opacity:.9;max-width:52ch}
+.prog{height:8px;border-radius:8px;background:rgba(255,255,255,.18);margin:20px 0 6px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);border-radius:8px;transition:width .6s}
+.small{font-size:14px;opacity:.85}
+.hero .pri{margin-top:16px;background:var(--gold);color:#1d1503}
+
+.list{list-style:none;margin:18px 0;padding:0;display:grid;gap:10px}
+.row{width:100%;display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 16px;text-align:left;min-height:72px}
+.row.next{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 30%,transparent)}
+.ic{flex:none;width:52px;height:52px;border-radius:14px;background:color-mix(in srgb,var(--g) 13%,transparent);color:var(--g);display:grid;place-items:center;font-size:30px;line-height:1}
+.tx{flex:1;display:grid;line-height:1.3}.tx small{color:var(--mute);font-size:14px}
+.st{font-weight:700;color:var(--g);font-size:14px;white-space:nowrap}
+.row.next .st{color:var(--gold)}
+.note{color:var(--mute);font-size:14px;margin:8px 0 10px}
+.reset{color:var(--mute);font-size:14px;text-decoration:underline;min-height:44px;margin-bottom:28px}
+
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px max(4vw,16px)}
+.back{min-height:44px;font-weight:600;color:var(--g)}
+.top span{color:var(--mute);font-size:14px;text-align:right}
+h2{font-size:clamp(28px,6vw,38px);line-height:1.1;margin:18px 0 2px}
+.tk{color:var(--gold);font-weight:600;margin:0}
+.ex{color:var(--mute);margin:8px 0 16px;max-width:62ch}
+
+.board{position:sticky;top:53px;z-index:4;background:var(--tafel);color:#fff;border-radius:20px;padding:12px 18px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;box-shadow:0 12px 26px -16px rgba(0,0,0,.6)}
+.board .big{font-size:clamp(58px,16vw,90px);line-height:1.45;text-align:center;min-width:1.2em}
+.board .tr{font-size:28px;font-weight:800;line-height:1.15;white-space:nowrap}
+.board .sp{font-size:15px;opacity:.95;line-height:1.35;margin-top:4px}
+.board .h{font-size:13px;opacity:.75;line-height:1.35;margin-top:4px}
+.forms{grid-column:1/-1;display:flex;gap:8px;direction:rtl;margin-top:4px}
+.forms div{flex:1;text-align:center;background:rgba(255,255,255,.09);border-radius:10px;padding:0 0 4px}
+.forms .ar{font-size:32px;line-height:1.6;display:block}
+.forms small{font-size:13px;opacity:.8;display:block;line-height:1}
+.ctl{grid-column:1/-1;display:flex;gap:8px;margin-top:10px}
+.chip{min-height:44px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.15);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;color:#fff}
+.chip.gold{background:var(--gold);color:#1d1503}
+.warn{grid-column:1/-1;font-size:13px;background:rgba(0,0,0,.22);border-radius:8px;padding:6px 10px;margin-top:8px;line-height:1.35}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:14px 0 120px}
+.grid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px 4px 8px;display:grid;justify-items:center;align-content:center;min-height:84px}
+.cell .ar{font-size:34px;line-height:1.75}
+.cell small{color:var(--mute);font-size:13px;line-height:1.1}
+.cell.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 13%,var(--card))}
+.grid.wide{grid-template-columns:minmax(0,1fr)}
+.grid.wide .cell{justify-items:stretch;text-align:left;padding:10px 16px 14px}
+.grid.wide .ar{font-size:30px;line-height:2.1;text-align:right}
+.grid.wide small{font-size:16px;color:var(--ink);font-weight:600;line-height:1.35}
+.grid.wide .de{color:var(--mute);font-size:15px;line-height:1.4;margin-top:4px}
+.grid.wide .n{color:var(--gold);font-weight:700;font-size:13px}
+
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:14px max(4vw,16px) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 40%);display:flex;justify-content:center}
+.pri{display:block;min-height:52px;padding:0 24px;border-radius:16px;background:var(--g);color:#fff;font-weight:800;font-size:17px;width:100%;max-width:420px;box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
+
+.qbar{height:6px;background:var(--line);border-radius:6px;margin:16px 0;overflow:hidden}.qbar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.qcard{background:var(--tafel);color:#fff;border-radius:24px;display:grid;justify-items:center;padding:6px 16px 18px}
+.qcard .ar{font-size:clamp(88px,27vw,136px);line-height:1.6}
+.qcard .ar.long{font-size:clamp(54px,15vw,84px);line-height:1.9}
+.qh{text-align:center;font-weight:700;margin:16px 0 10px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:60px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:19px;font-weight:700;padding:4px 8px}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--card))}
+.fb{text-align:center;margin:16px 0}
+.fb .ok{color:var(--ok)}.fb .bad{color:var(--bad)}
+.quiz .pri{margin:0 auto 40px}
+.end{text-align:center;padding:36px 0 40px}
+.end .score{font-size:72px;font-weight:800;color:var(--g);line-height:1}
+.end .ex{margin:8px auto 24px}
+.end .pri{margin:0 auto 10px}
+.pri.sec{background:transparent;color:var(--g);border:2px solid var(--g);box-shadow:none}
+</style>
+</head>
+<body>
+<div id="app"><div class="hero"><div class="in"><p class="big ar">أَلِفْ بَا</p><h1>Elif-Ba auf Deutsch</h1></div></div></div>
+<script type="application/json" id="segs">{"hareke":[[0,0.51],[0.935,1.397],[1.762,2.274],[2.671,3.407],[3.502,4.082],[4.381,4.938],[5.286,5.914],[6.065,6.583],[6.867,7.372],[7.754,8.409],[8.55,9.124],[9.44,10.02],[10.295,11.057],[11.166,11.863],[12.038,12.707],[12.939,13.515],[13.787,14.38],[14.639,15.231],[15.488,16.188],[16.345,16.921],[17.197,17.781],[18.037,18.783],[18.92,19.513],[19.782,20.364],[20.629,21.413],[21.503,22.19],[22.355,22.998],[23.244,23.813],[24.054,24.595],[24.849,25.415],[25.626,26.292],[26.482,27.076],[27.311,27.943],[28.159,28.917],[28.998,29.625],[29.822,30.512],[30.679,31.439],[31.548,32.223],[32.375,33.112],[33.232,34.009],[34.08,34.803],[34.914,35.484],[35.759,36.508],[36.599,37.131],[37.389,37.919],[38.189,38.629],[38.847,39.291],[39.514,39.973],[40.153,40.734],[40.913,41.493],[41.663,42.252],[42.427,43.169],[43.232,43.872],[43.976,44.667],[44.758,45.498],[45.576,46.167],[46.349,47.016],[47.211,47.723],[48.021,48.535],[48.785,49.27],[49.492,50.064],[50.258,50.663],[51.009,51.434],[51.758,52.357],[52.555,52.994],[53.292,53.75],[54.052,54.773],[54.853,55.492],[55.628,56.34],[56.437,57.187],[57.249,57.906],[57.995,58.702],[58.762,59.449],[59.569,60.175],[60.333,61.03],[61.113,61.846],[61.895,62.542],[62.654,63.358],[63.437,64.115],[64.178,64.68],[64.893,65.406],[65.584,66.146],[66.361,66.893],[67.079,67.626]],"sukun":[[0,0.49],[0.844,1.367],[1.803,2.286],[2.757,3.31],[3.732,4.303],[4.678,5.226],[5.612,6.137],[6.532,7.029],[7.442,7.966],[8.288,8.86],[9.2,9.799],[10.12,10.713],[11.018,11.623],[11.905,12.466],[12.729,13.244],[13.576,14.146],[14.452,14.987],[15.263,15.831],[16.131,16.621],[16.953,17.423],[17.76,18.276],[18.621,19.146],[19.442,19.993],[20.275,20.854],[21.092,21.646],[21.887,22.439],[22.663,23.406]],"shadda":[[0,0.625],[1.017,1.672],[2.015,2.645],[2.998,3.664],[3.998,4.622],[4.932,5.58],[5.889,6.553],[6.854,7.497],[7.791,8.414],[8.686,9.348],[9.636,10.284],[10.567,11.209],[11.491,12.139],[12.424,13.072],[13.33,13.992],[14.255,14.912],[15.184,15.812],[16.055,16.725],[16.981,17.628],[17.861,18.522],[18.766,19.431],[19.689,20.323],[20.556,21.212],[21.463,22.104],[22.332,22.957],[23.196,23.827],[24.051,24.842]],"tanwin":[[0,0.683],[1.128,1.703],[2.105,2.763],[3.193,3.965],[4.318,5.06],[5.354,6.041],[6.386,7.147],[7.455,8.223],[8.519,9.213],[9.51,10.291],[10.567,11.306],[11.599,12.313],[12.601,13.342],[13.621,14.372],[14.674,15.263],[15.544,16.347],[16.622,17.358],[17.589,18.313],[18.583,19.328],[19.612,20.236],[20.548,21.171],[21.427,22.104],[22.403,23.131],[23.381,24.105],[24.324,25.084],[25.371,26.03],[26.267,27.089]],"madd":[[0,0.585],[0.988,1.472],[1.789,2.375],[2.683,3.348],[3.609,4.221],[4.476,5.097],[5.333,5.954],[6.19,6.8],[7.063,7.653],[7.874,8.522],[8.713,9.342],[9.564,10.217],[10.396,11.04],[11.229,11.848],[12.099,12.573],[12.743,13.402],[13.605,14.151],[14.339,14.971],[15.149,15.742],[15.949,16.392],[16.643,17.132],[17.302,17.895],[18.08,18.677],[18.835,19.411],[19.551,20.129],[20.316,20.838],[20.968,21.708]],"fatiha":[[0,2.384],[2.861,5.586],[5.817,7.571],[7.799,9.736],[9.929,13.077],[13.257,15.543],[15.746,23.171]]}</script>
+<script>
+{
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const SPK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+
+// Buchstabe, Name, arabischer Name (für die Sprachausgabe), Laut, Hinweis, verbindet nach links
+const C=[
+['ا','Alif','ألف','','Trägt den Vokal. Mit Fatha davor wird er zum langen a.',0],
+['ب','Ba','باء','b','b wie „Ball“',1],
+['ت','Ta','تاء','t','t wie „Tal“',1],
+['ث','Tha','ثاء','th','gelispeltes s, wie englisch „think“',1],
+['ج','Dschim','جيم','dsch','dsch wie „Dschungel“',1],
+['ح','Ḥa','حاء','ḥ','kräftig gehauchtes h aus der Kehle',1],
+['خ','Cha','خاء','ch','ch wie in „Bach“',1],
+['د','Dal','دال','d','d wie „Dach“',0],
+['ذ','Dhal','ذال','dh','weiches th, wie englisch „the“',0],
+['ر','Ra','راء','r','gerolltes Zungen-r',0],
+['ز','Zay','زاي','z','stimmhaftes s wie „Sonne“',0],
+['س','Sin','سين','s','scharfes s wie „Haus“',1],
+['ش','Schin','شين','sch','sch wie „Schule“',1],
+['ص','Ṣad','صاد','ṣ','dunkles, schweres s',1],
+['ض','Ḍad','ضاد','ḍ','dunkles, schweres d',1],
+['ط','Ṭa','طاء','ṭ','dunkles, schweres t',1],
+['ظ','Ẓa','ظاء','ẓ','dunkles, weiches th',1],
+['ع','ʿAin','عين','ʿ','gepresster Laut tief aus der Kehle',1],
+['غ','Ghain','غين','gh','Rachen-r wie im Französischen',1],
+['ف','Fa','فاء','f','f wie „Fisch“',1],
+['ق','Qaf','قاف','q','tiefes k ganz hinten im Rachen',1],
+['ك','Kaf','كاف','k','k wie „Kind“',1],
+['ل','Lam','لام','l','l wie „Licht“',1],
+['م','Mim','ميم','m','m wie „Mond“',1],
+['ن','Nun','نون','n','n wie „Nase“',1],
+['و','Waw','واو','w','w wie englisch „water“',0],
+['ه','Ha','هاء','h','leichtes h wie „Haus“',1],
+['ي','Ya','ياء','j','j wie „ja“',1]
+].map(([l,n,an,tr,h,j])=>({l,n,an,tr,h,j}));
+const K=C.slice(1);
+const V=[
+{m:'َ',n:'Fatha',t:'üstün',v:'a',lv:'ā',x:'ا',xn:'Alif',d:'Strich über dem Buchstaben, gelesen a'},
+{m:'ِ',n:'Kasra',t:'esre',v:'i',lv:'ī',x:'ي',xn:'Ya',d:'Strich unter dem Buchstaben, gelesen i'},
+{m:'ُ',n:'Damma',t:'ötre',v:'u',lv:'ū',x:'و',xn:'Waw',d:'kleines Waw über dem Buchstaben, gelesen u'}];
+const TN=[{m:'ً',n:'Fathatan',v:'an',x:'ا'},{m:'ٍ',n:'Kasratan',v:'in',x:''},{m:'ٌ',n:'Dammatan',v:'un',x:''}];
+const car=v=>v.v==='i'?'إ':'أ';
+const T='ـ';
+const W=[['بِسْمِ','bismi','im Namen'],['رَبِّ','rabbi','mein Herr'],['كِتَابٌ','kitābun','ein Buch'],['قَلَمٌ','qalamun','ein Stift'],['نُورٌ','nūrun','Licht'],['سَلَامٌ','salāmun','Frieden'],['عِلْمٌ','ʿilmun','Wissen'],['دِينٌ','dīnun','Religion'],['قُلْ','qul','sprich'],['رَحْمَةٌ','raḥmatun','Barmherzigkeit','ة (Ta marbuta) liest man wie t, am Satzende wie h'],['الْحَمْدُ','al-ḥamdu','das Lob','Das Alif am Anfang trägt hier den Vokal a, das Lam hat Sukun'],['اللَّهُ','allāhu','Allah','Lam mit Schadda und langem a']];
+const F=[
+['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ','Bismillāhi r-raḥmāni r-raḥīm','Im Namen Allahs, des Allerbarmers, des Barmherzigen.'],
+['الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ','Al-ḥamdu lillāhi rabbi l-ʿālamīn','Alles Lob gehört Allah, dem Herrn der Welten,'],
+['الرَّحْمَٰنِ الرَّحِيمِ','Ar-raḥmāni r-raḥīm','dem Allerbarmer, dem Barmherzigen,'],
+['مَالِكِ يَوْمِ الدِّينِ','Māliki yaumi d-dīn','dem Herrscher am Tag des Gerichts.'],
+['إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ','Iyyāka naʿbudu wa-iyyāka nastaʿīn','Dir allein dienen wir, und Dich allein bitten wir um Hilfe.'],
+['اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ','Ihdinā ṣ-ṣirāṭa l-mustaqīm','Führe uns den geraden Weg,'],
+['صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ','Ṣirāṭa lladhīna anʿamta ʿalaihim, ghairi l-maghḍūbi ʿalaihim wa-lā ḍ-ḍāllīn','den Weg derer, denen Du Gnade geschenkt hast, nicht derer, die Deinen Zorn erregt haben, und nicht der Irregehenden.']];
+
+const L=[
+{id:'harf',icon:'ا',t:'Die Buchstaben',tk:'Harfler',q:'Wie heißt dieser Buchstabe?',
+ ex:'Wie im Elif-Ba-Heft lernst du zuerst die 28 Buchstaben. Arabisch liest man von rechts nach links. Tippe einen Buchstaben an: Du siehst Namen und Laut und hörst ihn. In der Umschrift stehen ḥ, ṣ, ḍ, ṭ und ẓ für schwere Laute, die es im Deutschen nicht gibt.',
+ items:C.map(c=>({ar:c.l,tr:c.n,say:c.an,sp:c.tr?'Laut: '+c.tr:'Vokalträger, kein eigener Laut',h:c.h}))},
+{id:'form',icon:T+'ب'+T,t:'Buchstabenformen',tk:'Harflerin yazılışı',q:'Welcher Buchstabe ist das?',
+ ex:'Die meisten Buchstaben ändern ihre Form, je nachdem ob sie allein, am Anfang, in der Mitte oder am Ende eines Wortes stehen. Sechs Buchstaben (ا د ذ ر ز و) verbinden sich nie mit dem nächsten. Lam und Alif zusammen schreibt man als eigenes Zeichen: لا (Lam-Elif).',
+ items:C.map(c=>({ar:c.j?T+c.l+T:T+c.l,tr:c.n,say:c.an,forms:c.j?[c.l,c.l+T,T+c.l+T,T+c.l]:[c.l,c.l,T+c.l,T+c.l],sp:c.j?'verbindet sich nach beiden Seiten':'verbindet sich nur nach rechts',h:c.h}))},
+{id:'hareke',icon:'بَ',t:'Kurze Vokale',tk:'Harekeler: üstün, esre, ötre',c3:1,
+ ex:'Kurze Vokale sind kleine Zeichen über oder unter dem Buchstaben. Sprich laut mit, wie beim Hoca: „Ba mit Fatha: ba“. Fatha (üstün) ist a, Kasra (esre) ist i, Damma (ötre) ist u.',
+ items:C.flatMap(c=>V.map(v=>{const b=c.l==='ا'?car(v):c.l;return{ar:b+v.m,tr:c.tr+v.v,sp:`${c.n} mit ${v.n}: ${c.tr+v.v}`,h:`${v.n} (${v.t}): ${v.d}`}}))},
+{id:'sukun',icon:'بْ',t:'Sukun',tk:'Cezm',
+ ex:'Ein kleiner Kreis über dem Buchstaben heißt Sukun (cezm). Der Buchstabe bekommt keinen Vokal und hängt sich an die Silbe davor: a und b wird ab.',
+ items:K.map((c,i)=>{const v=V[i%3];return{ar:car(v)+v.m+c.l+'ْ',tr:v.v+c.tr,sp:`${v.v} und ${c.n} mit Sukun: ${v.v+c.tr}`,h:'Sukun (cezm): kleiner Kreis oben, der Buchstabe bleibt ohne Vokal'}})},
+{id:'shadda',icon:'بّ',t:'Schadda',tk:'Şedde',
+ ex:'Die Schadda (şedde) verdoppelt einen Buchstaben. Du liest ihn einmal ohne Vokal und gleich noch einmal mit Vokal: ab-ba.',
+ items:K.map((c,i)=>{const v=V[i%3];return{ar:car(v)+v.m+c.l+'َّ',tr:v.v+c.tr+'-'+c.tr+'a',sp:`${c.n} mit Schadda wird doppelt gelesen: ${v.v+c.tr}-${c.tr}a`,h:'Schadda (şedde): kleines w-förmiges Zeichen oben'}})},
+{id:'tanwin',icon:'بٌ',t:'Tanwin',tk:'Tenvin',
+ ex:'Ein doppeltes Vokalzeichen am Wortende heißt Tanwin (tenvin). Es klingt wie der Vokal mit einem n dahinter: ban, bin, bun. Das Alif nach Fathatan wird nicht mitgelesen.',
+ items:K.map((c,i)=>{const t=TN[i%3];return{ar:c.l+t.m+t.x,tr:c.tr+t.v,sp:`${c.n} mit ${t.n}: ${c.tr+t.v}`,h:'Tanwin (tenvin): doppeltes Zeichen, am Ende kommt ein n dazu'}})},
+{id:'madd',icon:'بَا',t:'Lange Vokale',tk:'Med harfleri',
+ ex:'Folgt auf Fatha ein Alif, auf Kasra ein Ya oder auf Damma ein Waw, wird der Vokal lang gezogen (med), etwa zwei Takte: bā, bī, bū.',
+ items:K.map((c,i)=>{const v=V[i%3];return{ar:c.l+v.m+v.x,tr:c.tr+v.lv,sp:`${c.n} mit ${v.n} und ${v.xn}: ${c.tr+v.lv}, lang`,h:'Med: der Vokal wird zwei Takte lang gezogen'}})},
+{id:'kelime',icon:'قُلْ',t:'Erste Wörter',tk:'Kelimeler',
+ ex:'Jetzt setzt du alles zusammen. Lies zuerst langsam Silbe für Silbe, dann das ganze Wort.',
+ items:W.map(([ar,tr,de,h])=>({ar,tr,sp:`${tr} bedeutet „${de}“`,h:h||'Erst Silbe für Silbe, dann flüssig lesen'}))},
+{id:'fatiha',icon:'الْحَمْد',t:'Al-Fatiha',tk:'Fâtiha Sûresi',wide:1,
+ ex:'Die erste Sure des Korans. Tippe einen Vers an, hör zu und sprich nach. Die Bedeutung darunter ist sinngemäß übertragen.',
+ items:F.map(([ar,tr,de])=>({ar,tr,de}))}
+];
+
+const KEY='elifba-de-v1';
+let S={done:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.done)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+let arV=null,vLoaded=false;
+const hasTTS='speechSynthesis' in window;
+function pickV(){try{const vs=speechSynthesis.getVoices();if(vs.length)vLoaded=true;arV=vs.find(v=>/^ar/i.test(v.lang))||null}catch(e){}}
+if(hasTTS){pickV();try{speechSynthesis.onvoiceschanged=()=>{pickV();if(document.getElementById('board'))drawBoard()}}catch(e){}}
+const noVoice=()=>!hasTTS||(vLoaded&&!arV);
+function say(t){if(!hasTTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';if(arV)u.voice=arV;u.rate=.7;speechSynthesis.speak(u)}catch(e){}}
+
+// Aufnahmen (ElevenLabs): eine Datei pro Lektion, Start/Ende jedes Clips in Sekunden
+const SEG=JSON.parse(document.getElementById('segs').textContent);
+L.forEach(l=>{if(SEG[l.id])l.items.forEach((it,k)=>{if(SEG[l.id][k])it.au=[l.id,k]})});
+const AC=window.AudioContext||window.webkitAudioContext;
+let ac=null,src=null;const buf={},load={};
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function getBuf(id){
+ if(buf[id])return Promise.resolve(buf[id]);
+ if(!load[id])load[id]=fetch('audio/'+id+'.mp3').then(r=>{if(!r.ok)throw new Error('audio');return r.arrayBuffer()}).then(a=>new Promise((res,rej)=>ac.decodeAudioData(a,res,rej))).then(b=>(buf[id]=b)).catch(e=>{load[id]=null;throw e});
+ return load[id];
+}
+function hear(it){
+ const fb=it.say||it.ar;
+ if(!it.au||!AC)return say(fb);
+ try{if(!ac)ac=new AC();if(ac.state==='suspended')ac.resume()}catch(e){return say(fb)}
+ const [id,k]=it.au;
+ getBuf(id).then(b=>{try{if(src)src.stop()}catch(e){}const [a,z]=SEG[id][k];src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0,a,z-a)}).catch(()=>say(fb));
+}
+
+let cur=null,ci=0,sel=0,Q=null,armed=false;
+const top=(a,lab,r)=>`<div class="top"><div class="in"><button class="back" data-a="${a}">${lab}</button><span>${esc(r)}</span></div></div>`;
+
+function home(){
+ const done=L.filter(l=>S.done[l.id]).length,next=L.find(l=>!S.done[l.id]);
+ armed=false;
+ app.innerHTML=`<header class="hero"><div class="in"><p class="big ar" lang="ar">أَلِفْ بَا</p><h1>Elif-Ba auf Deutsch</h1><p>Koranlesen lernen wie in der Moschee: erst die Buchstaben, dann die Zeichen, dann ganze Wörter. Alles auf Deutsch erklärt.</p><div class="prog"><i style="width:${done/L.length*100}%"></i></div><div class="small">${done} von ${L.length} Lektionen geschafft</div>${next?`<button class="pri" data-l="${L.indexOf(next)}">${done?'Weiter':'Starten'}: ${next.t}</button>`:''}</div></header>
+ <main class="wrap"><ol class="list">${L.map((l,i)=>`<li><button class="row${l===next?' next':''}" data-l="${i}"><span class="ic ar" lang="ar">${l.icon}</span><span class="tx"><b>${l.t}</b><small>${l.tk} · ${l.items.length} ${l.wide?'Verse':'Karten'}</small></span><span class="st">${S.done[l.id]?'✓ fertig':l===next?'Weiter':''}</span></button></li>`).join('')}</ol>
+ <p class="note">Prototyp: Silben und Fatiha sind mit einer KI-Stimme (ElevenLabs) eingesprochen, Buchstaben und Wörter nutzen vorerst die Sprachausgabe deines Geräts. Beides ist nur eine Hilfe und ersetzt keine Rezitation eines Hocas.${noVoice()?' Auf dem iPhone die arabische Stimme laden: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Arabisch.':''}</p>
+ <button class="reset" data-a="reset">Fortschritt zurücksetzen</button></main>`;
+}
+
+function lesson(i){ci=i;cur=L[i];sel=0;drawLesson();scrollTo(0,0)}
+function drawLesson(){
+ const l=cur,w=!!l.wide;
+ app.innerHTML=`${top('home','‹ Übersicht',`Lektion ${ci+1} von ${L.length}`)}<section class="wrap"><h2>${l.t}</h2><p class="tk">${l.tk}</p><p class="ex">${l.ex}</p>${w?'':'<div class="board" id="board"></div>'}
+ <div class="grid${w?' wide':''}${l.c3?' c3':''}">${l.items.map((it,k)=>`<button class="cell${!w&&k===sel?' on':''}" data-i="${k}">${w?`<span class="n">Vers ${k+1}</span>`:''}<span class="ar" lang="ar">${it.ar}</span><small>${esc(it.tr)}</small>${it.de?`<span class="de">${esc(it.de)}</span>`:''}</button>`).join('')}</div></section>
+ <div class="dock">${w?`<button class="pri" data-a="read">${S.done[l.id]?'Gelesen ✓':'Als gelesen markieren'}</button>`:'<button class="pri" data-a="quiz">Üben: 10 Fragen</button>'}</div>`;
+ if(!w)drawBoard();
+}
+function drawBoard(){
+ const b=document.getElementById('board');if(!b||!cur)return;
+ const it=cur.items[sel];
+ b.innerHTML=`<div><div class="tr">${esc(it.tr)}</div><div class="sp">${esc(it.sp)}</div><div class="h">${esc(it.h)}</div></div><div class="big ar" lang="ar">${it.forms?it.forms[0]:it.ar}</div>${it.forms?`<div class="forms">${it.forms.map((f,k)=>`<div><span class="ar" lang="ar">${f}</span><small>${['allein','Anfang','Mitte','Ende'][k]}</small></div>`).join('')}</div>`:''}<div class="ctl"><button class="chip gold" data-a="say">${SPK} Anhören</button><button class="chip" data-a="prev" aria-label="Vorherige Karte">‹</button><button class="chip" data-a="next" aria-label="Nächste Karte">›</button></div>${!it.au&&noVoice()?'<div class="warn">Keine arabische Stimme gefunden. iPhone: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Arabisch laden.</div>':''}`;
+}
+function pick(k,speak){
+ const g=app.querySelectorAll('.cell'),n=cur.items.length;
+ if(g[sel])g[sel].classList.remove('on');
+ sel=(k+n)%n;
+ if(g[sel])g[sel].classList.add('on');
+ drawBoard();
+ if(speak)hear(cur.items[sel])
+}
+
+function quiz(){
+ const all=[...new Set(cur.items.map(x=>x.tr))];
+ Q={n:0,ok:0,a:null,qs:shuf(cur.items.slice()).slice(0,10).map(it=>({it,ar:it.forms?it.forms[Math.floor(Math.random()*4)]:it.ar,o:shuf([it.tr,...shuf(all.filter(t=>t!==it.tr)).slice(0,3)])}))};
+ drawQ();scrollTo(0,0);
+}
+function drawQ(){
+ if(Q.n>=Q.qs.length)return drawEnd();
+ const q=Q.qs[Q.n],ans=Q.a!=null,right=ans&&q.o[Q.a]===q.it.tr;
+ app.innerHTML=`${top('lesson','‹ Lektion',`Frage ${Q.n+1} von ${Q.qs.length}`)}<section class="wrap quiz"><div class="qbar"><i style="width:${Q.n/Q.qs.length*100}%"></i></div>
+ <div class="qcard"><span class="ar${q.ar.length>4?' long':''}" lang="ar">${q.ar}</span><button class="chip gold" data-a="qsay">${SPK} Anhören</button></div>
+ <p class="qh">${cur.q||'Wie liest man das?'}</p>
+ <div class="opts">${q.o.map((o,k)=>`<button class="opt${ans?(o===q.it.tr?' ok':k===Q.a?' bad':''):''}" data-o="${k}"${ans?' disabled':''}>${esc(o)}</button>`).join('')}</div>
+ ${ans?`<p class="fb"><b class="${right?'ok':'bad'}">${right?'Richtig!':'Leider falsch.'}</b><br>${esc(q.it.sp)}</p><button class="pri" data-a="nextq">${Q.n+1<Q.qs.length?'Weiter':'Ergebnis ansehen'}</button>`:''}</section>`;
+}
+function drawEnd(){
+ const pass=Q.ok>=8,more=ci+1<L.length;
+ if(pass){S.done[cur.id]=1;save()}
+ app.innerHTML=`${top('lesson','‹ Lektion',cur.t)}<section class="wrap end"><div class="score">${Q.ok}/${Q.qs.length}</div><h2>${pass?'Geschafft!':'Fast!'}</h2><p class="ex">${pass?'Diese Lektion ist abgeschlossen.':'Ab 8 richtigen Antworten gilt die Lektion als geschafft. Schau dir die Karten noch einmal an und versuch es erneut.'}</p>
+ <button class="pri" data-a="${pass&&more?'nextl':'quiz'}">${pass&&more?'Nächste Lektion':'Nochmal üben'}</button><button class="pri sec" data-a="home">Zur Übersicht</button></section>`;
+ scrollTo(0,0);
+}
+
+app.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.l!=null)return lesson(+d.l);
+ if(d.i!=null){const k=+d.i;if(cur.wide)return hear(cur.items[k]);return pick(k,true)}
+ if(d.o!=null){if(Q.a!=null)return;Q.a=+d.o;const q=Q.qs[Q.n];if(q.o[Q.a]===q.it.tr)Q.ok++;return drawQ()}
+ switch(d.a){
+  case 'home':home();scrollTo(0,0);break;
+  case 'lesson':drawLesson();scrollTo(0,0);break;
+  case 'quiz':quiz();break;
+  case 'say':hear(cur.items[sel]);break;
+  case 'prev':pick(sel-1,true);break;
+  case 'next':pick(sel+1,true);break;
+  case 'qsay':{const q=Q.qs[Q.n];hear(q.it.forms?{ar:q.ar,say:q.it.say}:q.it);break}
+  case 'nextq':Q.n++;Q.a=null;drawQ();break;
+  case 'nextl':lesson(ci+1);break;
+  case 'read':S.done[cur.id]=1;save();home();scrollTo(0,0);break;
+  case 'reset':if(armed){S={done:{}};save();home()}else{armed=true;b.textContent='Wirklich zurücksetzen? Nochmal tippen'}break;
+ }
+});
+document.addEventListener('keydown',e=>{if(!document.getElementById('board'))return;if(e.key==='ArrowRight')pick(sel-1,true);if(e.key==='ArrowLeft')pick(sel+1,true)});
+
+home();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
