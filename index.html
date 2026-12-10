@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vers für Vers</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vers für Vers">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0f0e" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+@font-face{font-family:"QHafs";src:url(fonts/hafs.woff2) format("woff2");font-display:block}
+@font-face{font-family:"QAmiri";src:url(fonts/amiri.woff2) format("woff2");font-display:block}
+@font-face{font-family:"QSch";src:url(fonts/sch.woff2) format("woff2");font-display:block}
+/* Layout: iOS-style app shell. Fixed tab bar, reading screen = stacked layer cards, thumb-zone action bar */
+:root{
+ --bg:#f2f1ec;--card:#ffffff;--card2:#f7f6f2;--fg:#1b1f1d;--mute:#6c7470;--line:#e2e0d8;
+ --accent:#0b6b57;--accent-2:#e3efeb;--on-accent:#ffffff;--gold:#9a7b2f;--danger:#b3261e;
+ --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+ --ar:"QHafs",serif;--ar-size:30px;--tx-size:17px;
+ --tab-h:56px;color-scheme:light
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f0e;--card:#191c1b;--card2:#202423;--fg:#eceeed;--mute:#98a19d;--line:#2b302e;--accent:#4cc3a5;--accent-2:#173029;--on-accent:#062019;--gold:#d2b26a;--danger:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0f0e;--card:#191c1b;--card2:#202423;--fg:#eceeed;--mute:#98a19d;--line:#2b302e;--accent:#4cc3a5;--accent-2:#173029;--on-accent:#062019;--gold:#d2b26a;--danger:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:var(--tx-size)/1.55 var(--ui);-webkit-text-size-adjust:100%;touch-action:manipulation}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.screen{min-height:100%;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 96px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px)) 10px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.top-in{max-width:680px;margin:0 auto}
+.sname{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.sname h1{font-size:20px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
+.sname .tr{color:var(--mute);font-size:14px;font-weight:500}
+.vpos{font-size:14px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.prog{height:3px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
+.chips{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.chip{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute);font-variant-numeric:tabular-nums}
+.chip b{color:var(--fg);font-weight:600}
+.chip.ok{background:var(--accent-2);border-color:transparent;color:var(--accent)}
+.chip.ok b{color:var(--accent)}
+/* cards */
+.card{background:var(--card);border-radius:18px;padding:16px 18px}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
+.ar{font-family:var(--ar);font-size:var(--ar-size);line-height:2.05;direction:rtl;text-align:right;margin:0;word-spacing:.04em;font-feature-settings:"calt","liga"}
+.ar .end{color:var(--gold);white-space:nowrap}
+.lat{color:var(--accent);margin:0;font-size:calc(var(--tx-size) + 1px);line-height:1.6}
+.lat em{font-style:normal;opacity:.6}
+.txt{margin:0}
+.txt sup{color:var(--accent);font-weight:700;font-size:.68em;padding-left:1px}
+.grp{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.verse{display:flex;flex-direction:column;gap:12px}
+.verse.in{animation:vin .28s ease-out}
+@keyframes vin{from{opacity:.0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.verse.in{animation:none}.prog i{transition:none}}
+.banner{background:var(--accent-2);color:var(--accent);border-radius:14px;padding:12px 14px;font-size:15px;font-weight:500}
+/* action bar */
+.act{position:fixed;left:0;right:0;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px));z-index:6;padding:10px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.act-in{max-width:680px;margin:0 auto;display:flex;gap:10px}
+.btn{border:0;border-radius:14px;padding:15px 18px;font-weight:600;font-size:17px}
+.btn.primary{flex:1;background:var(--accent);color:var(--on-accent)}
+.btn.primary:active{filter:brightness(.92)}
+.btn.sec{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.btn.icon{width:56px;padding:0;font-size:22px}
+.btn:disabled{opacity:.4}
+/* tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabs-in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);height:var(--tab-h)}
+.tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;color:var(--mute)}
+.tab svg{width:24px;height:24px}
+.tab[aria-current="page"]{color:var(--accent)}
+/* lists */
+.ttl{font-size:32px;font-weight:700;letter-spacing:-.02em;margin:8px 0 2px}
+.sub{color:var(--mute);margin:0 0 6px;font-size:15px}
+.group{background:var(--card);border-radius:14px;overflow:hidden}
+.ghead{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:12px 4px 6px}
+.gfoot{font-size:13px;color:var(--mute);margin:6px 4px 0;line-height:1.45}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:50px;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1;min-width:0}
+.row .val{color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}
+.num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-size:13px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
+.num.done{background:var(--accent);color:var(--on-accent)}
+.num.cur{background:var(--accent-2);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.sline{font-weight:600}
+.smeta{font-size:13px;color:var(--mute)}
+.sar{font-family:var(--ar);font-size:20px;color:var(--mute);direction:rtl}
+.search{width:100%;border:0;background:var(--card);border-radius:12px;padding:10px 14px;font-size:16px}
+/* controls */
+.switch{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.switch:checked{background:var(--accent)}
+.switch:checked::after{transform:translateX(20px)}
+.seg{display:flex;background:var(--card2);border-radius:9px;padding:2px;gap:2px}
+.seg button{flex:1;border:0;background:none;border-radius:7px;padding:6px 10px;font-size:14px;font-weight:500;color:var(--fg)}
+.seg button[aria-pressed="true"]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15);color:var(--accent)}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:36px;height:32px;border-radius:8px;border:0;background:var(--card2);font-size:20px;line-height:1}
+.step output{min-width:34px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=time]{background:var(--card2);border:0;border-radius:8px;padding:6px 10px}
+.fontprev{font-family:var(--ar);font-size:26px;direction:rtl;text-align:center;padding:8px 0 2px;line-height:1.9}
+.link{color:var(--accent);background:none;border:0;padding:0;font-weight:500}
+.danger{color:var(--danger)}
+/* notes / sheets */
+.note{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.note:last-child{border-bottom:0}
+.note .n{flex:none;min-width:24px;height:24px;border-radius:7px;background:var(--accent-2);color:var(--accent);font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.note p{margin:0}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.sheet-in{background:var(--card);width:100%;max-width:680px;border-radius:20px 20px 0 0;padding:18px max(18px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.sheet-in h3{margin:0;font-size:19px}
+.sheet-in p{margin:0;color:var(--mute)}
+.sheet .btn{width:100%}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 90px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;z-index:30;max-width:90vw}
+/* welcome */
+.hero{padding-top:12vh;display:flex;flex-direction:column;gap:16px}
+.hero .bism{font-family:var(--ar);font-size:34px;text-align:center;direction:rtl;color:var(--accent);line-height:2}
+.hero h1{font-size:34px;margin:0;letter-spacing:-.02em;text-align:center}
+.hero p{margin:0;color:var(--mute);text-align:center}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:10px;padding:0;margin:0;list-style:none}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:14px;padding:12px 14px;font-size:15px}
+.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent-2);color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:14px}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0}
+.err{color:var(--danger);text-align:center;font-size:15px;margin:0}
+</style>
+</head>
+<body>
+<div id="app"><div class="screen"><div class="wrap hero"><p>Lade …</p></div></div></div>
+<script>
+"use strict";
+const KEY="vfv.state.v1";
+const FONTS={hafs:{css:'"QHafs",serif',name:"Medina",desc:"KFGQPC Uthmanic Hafs"},amiri:{css:'"QAmiri",serif',name:"Klassisch",desc:"Amiri Quran"},sch:{css:'"QSch",serif',name:"Schlicht",desc:"Scheherazade New"}};
+const DEF={pos:0,perDay:5,streak:0,lastDate:"",today:"",n:0,layers:{ar:1,lat:1,tr:1,de:1},review:0,noteLang:"de",font:"hafs",arSize:30,txSize:17,theme:"system",time:"07:30",tab:"read",installHint:1};
+let S=load(),D=null,view=S.tab||"read",anim=false,query="";
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dk=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>dk(new Date());
+const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j)return{...DEF,...j,layers:{...DEF.layers,...(j.layers||{})}}}catch(e){}return{...DEF,layers:{...DEF.layers}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function applyLook(){const r=document.documentElement;r.style.setProperty("--ar",FONTS[S.font].css);r.style.setProperty("--ar-size",S.arSize+"px");r.style.setProperty("--tx-size",S.txSize+"px");if(S.theme==="system")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme)}
+function toast(t){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+/* ---------- storage of imported content (IndexedDB) ---------- */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("vfv",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function dbGet(k){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction("kv").objectStore("kv").get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error)})}
+async function dbSet(k,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+function valid(d){return d&&d.app==="versfuervers"&&Array.isArray(d.s)&&d.s.length===114&&Array.isArray(d.v)&&d.v.length===6236&&Array.isArray(d.g)}
+/* ---------- helpers ---------- */
+function loc(pos){let c=pos;for(const s of D.s){if(c<s[4])return{s,v:c+1};c-=s[4]}return null}
+function offset(n,v){let o=0;for(const s of D.s){if(s[0]===n)return o+v-1;o+=s[4]}return 0}
+function rollDay(){const t=today();if(S.today!==t){S.today=t;S.n=0}}
+function daysLeft(){const left=D.v.length-S.pos;return Math.ceil(left/Math.max(1,S.perDay))}
+function dur(days){if(days<=0)return"fertig";if(days<45)return days+" Tage";const m=Math.round(days/30.44);if(m<24)return"ca. "+m+" Monate";const y=Math.floor(m/12),r=m%12;return"ca. "+y+" Jahre"+(r?" "+r+" Monate":"")}
+/* ---------- actions ---------- */
+function done(){if(S.pos>=D.v.length)return;rollDay();const t=today(),y=new Date();y.setDate(y.getDate()-1);
+ if(S.lastDate!==t){S.streak=S.lastDate===dk(y)?S.streak+1:1;S.lastDate=t}
+ const sn=loc(S.pos).s[0];S.pos++;S.n++;if(S.pos>=D.v.length||loc(S.pos).s[0]!==sn)S.review=sn;
+ if(S.n===S.perDay)toast("Tagesziel erreicht");anim=true;save();render();scrollTo(0,0)}
+function back(){if(S.pos<=0)return;S.review=0;S.pos--;if(S.today===today()&&S.n>0)S.n--;anim=true;save();render();scrollTo(0,0)}
+function go(tab){view=tab;S.tab=tab;save();render();scrollTo(0,0)}
+/* ---------- icons ---------- */
+const IC={read:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5v13"/></svg>',
+list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>',
+set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>'};
+function tabs(){const t=(k,l,i)=>`<button class="tab" data-tab="${k}" ${view===k?'aria-current="page"':''}>${IC[i]}<span>${l}</span></button>`;
+ return `<nav class="tabs" aria-label="Bereiche"><div class="tabs-in">${t("read","Lesen","read")}${t("list","Suren","list")}${t("set","Einstellungen","set")}</div></nav>`}
+/* ---------- screens ---------- */
+function welcome(err){app.innerHTML=`<div class="screen"><div class="wrap hero">
+ <div class="bism" lang="ar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>
+ <h1>Vers für Vers</h1>
+ <p>Jeden Tag ein paar Verse: Arabisch, Lautschrift, Türkisch und Deutsch, mit Erklärungen am Ende jeder Sure.</p>
+ <ol class="steps">
+  <li>Speichere die Datei „koran-daten.json“ aus dem Chat in der Dateien-App.</li>
+  <li>Tippe unten auf „Datei auswählen“ und wähle sie aus. Das ist nur einmal nötig, danach funktioniert die App auch offline.</li>
+ </ol>
+ <label class="btn primary file" style="text-align:center">Datei auswählen<input type="file" id="imp" accept=".json,application/json"></label>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ </div></div>`;$("#imp").onchange=importFile}
+async function importFile(e){const f=e.target.files&&e.target.files[0];if(!f)return;
+ try{const d=JSON.parse(await f.text());if(!valid(d))throw new Error("bad");await dbSet("content",d);D=d;S.tab="read";view="read";save();render();toast("Inhalte geladen")}
+ catch(x){if(D){toast("Diese Datei passt nicht. Wähle „koran-daten.json“.")}else welcome("Diese Datei passt nicht. Bitte wähle „koran-daten.json“ aus dem Chat.")}}
+function render(){applyLook();rollDay();if(!D)return welcome();
+ if(view==="read")S.review?renderReview():renderRead();else if(view==="list")renderList();else renderSet();
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab))}
+function installHint(){if(!S.installHint||navigator.standalone||matchMedia("(display-mode: standalone)").matches)return"";
+ return `<div class="banner" id="ih">Tipp: In Safari auf „Teilen“ und „Zum Home-Bildschirm“ tippen. Dann startet „Vers für Vers“ wie eine App. <button class="link" id="ihx">Ausblenden</button></div>`}
+function renderRead(){const L=S.pos<D.v.length?loc(S.pos):null,pct=S.pos/D.v.length*100,nT=S.today===today()?S.n:0;
+ let top,body;
+ if(!L){top=`<div class="sname"><h1>Abgeschlossen</h1></div>`;body=`<div class="card"><p class="txt">Du hast alle 6.236 Verse gelesen.</p></div>`}
+ else{const v=D.v[S.pos],g=D.g[v[3]],s=L.s;
+  top=`<div class="sname"><h1>${s[0]}. ${esc(s[1])} <span class="tr">${esc(s[2])}</span></h1><span class="vpos">Vers ${L.v} / ${s[4]}</span></div>`;
+  const lay=S.layers,parts=[];
+  if(lay.ar)parts.push(`<section class="card" aria-label="Arabisch"><p class="ar" lang="ar">${esc(v[0])} <span class="end">﴿${AR(L.v)}﴾</span></p></section>`);
+  if(lay.lat)parts.push(`<section class="card"><p class="lbl">Lautschrift</p><p class="lat">${esc(v[1]).replace(/\(([^)]*)\)/g,"<em>($1)</em>")}</p></section>`);
+  if(lay.tr)parts.push(`<section class="card"><p class="lbl"><span>Türkçe</span><span>Diyanet</span></p><p class="txt" lang="tr">${esc(g[3]).replace(/\[(\d+)\]/g,"<sup>$1</sup>")}</p>${g[1]!==g[2]?`<p class="grp">Gemeinsam übersetzt: Verse ${g[1]} bis ${g[2]}</p>`:""}</section>`);
+  if(lay.de)parts.push(`<section class="card"><p class="lbl"><span>Deutsch</span><span>Henning</span></p><p class="txt" lang="de">${esc(v[2])}</p></section>`);
+  if(!parts.length)parts.push(`<div class="card"><p class="txt">Alle Ebenen sind ausgeblendet. Schalte sie in den Einstellungen wieder ein.</p></div>`);
+  body=`<div class="verse${anim?" in":""}">${parts.join("")}</div>`}
+ anim=false;
+ const goal=nT>=S.perDay;
+ app.innerHTML=`<div class="screen"><header class="top"><div class="top-in">${top}
+  <div class="prog" role="progressbar" aria-label="Fortschritt im Koran" aria-valuenow="${pct.toFixed(1)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+  <div class="chips"><span class="chip${goal?" ok":""}">Heute <b>${nT}/${S.perDay}</b></span><span class="chip"><b>${S.streak}</b> ${S.streak===1?"Tag":"Tage"} in Folge</span><span class="chip"><b>${pct.toFixed(1).replace(".",",")} %</b></span></div>
+ </div></header><main class="wrap">${installHint()}${goal&&L?`<div class="banner">Tagesziel erreicht. Du kannst weiterlesen oder morgen fortfahren.</div>`:""}${body}</main></div>
+ <div class="act"><div class="act-in"><button class="btn sec icon" id="back" aria-label="Ein Vers zurück" ${S.pos?"":"disabled"}>‹</button><button class="btn primary" id="done" ${L?"":"disabled"}>Gelesen</button></div></div>${tabs()}`;
+ $("#done").onclick=done;$("#back").onclick=back;
+ const ix=$("#ihx");if(ix)ix.onclick=()=>{S.installHint=0;save();render()}}
+function renderReview(){const sn=S.review,s=D.s[sn-1],gs=D.g.filter(g=>g[0]===sn&&g[4].length),de=S.noteLang==="de";
+ const items=gs.length?gs.map(g=>`<section class="card"><p class="lbl">${g[1]===g[2]?"Vers "+g[1]:"Verse "+g[1]+" bis "+g[2]}</p>${g[4].map(n=>`<div class="note"><span class="n">${n[0]}</span><p lang="${de&&n[2]?"de":"tr"}">${esc(de&&n[2]?n[2]:n[1])}</p></div>`).join("")}</section>`).join(""):`<div class="card"><p class="txt">Zu dieser Sure gibt es keine Erklärungen.</p></div>`;
+ app.innerHTML=`<div class="screen"><header class="top"><div class="top-in"><div class="sname"><h1>Erklärungen</h1><span class="vpos">${s[0]}. ${esc(s[1])}</span></div></div></header>
+ <main class="wrap"><div class="banner">Sure ${s[0]} ist abgeschlossen. Hier sind die Erklärungen zu ihren Versen. Die Nummern gehören zu den Hochzahlen im türkischen Text.</div>
+ <div class="seg" role="group" aria-label="Sprache der Erklärungen"><button data-l="de" aria-pressed="${de}">Deutsch</button><button data-l="tr" aria-pressed="${!de}">Türkçe</button></div>
+ ${items}${de&&gs.length?`<p class="gfoot">Die deutschen Erklärungen sind aus dem Türkischen übersetzt.</p>`:""}</main></div>
+ <div class="act"><div class="act-in"><button class="btn sec icon" id="back" aria-label="Zurück zum letzten Vers">‹</button><button class="btn primary" id="next">${sn>=114?"Fertig":"Weiter zu Sure "+(sn+1)}</button></div></div>${tabs()}`;
+ $("#back").onclick=back;$("#next").onclick=()=>{S.review=0;anim=true;save();render();scrollTo(0,0)};
+ document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.noteLang=b.dataset.l;save();renderReview();document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab))})}
+function renderList(){const cur=S.pos<D.v.length?loc(S.pos).s[0]:115;let o=0;
+ const q=query.trim().toLowerCase();
+ const rows=D.s.map(s=>{const start=o;o+=s[4];const st=s[0]<cur?"done":s[0]===cur?"cur":"";
+  if(q&&!(String(s[0])===q||s[1].toLowerCase().includes(q)||s[2].toLowerCase().includes(q)))return"";
+  const sub=st==="cur"?`gerade bei Vers ${S.pos-start+1} von ${s[4]}`:`${s[4]} Verse · ${esc(s[3].split(" ")[0])}`;
+  return `<button class="row" data-s="${s[0]}"><span class="num ${st}">${st==="done"?"✓":s[0]}</span><span class="grow"><span class="sline">${esc(s[1])}</span><br><span class="smeta">${esc(s[2])} · ${sub}</span></span></button>`}).join("");
+ app.innerHTML=`<div class="screen"><main class="wrap"><h1 class="ttl">Suren</h1><p class="sub">${S.pos} von 6.236 Versen gelesen</p>
+ <input class="search" id="q" type="search" placeholder="Sure suchen (Name oder Nummer)" value="${esc(query)}" autocomplete="off">
+ <div class="group" id="sl">${rows||`<p class="row">Keine Sure gefunden.</p>`}</div></main></div>${tabs()}`;
+ const qi=$("#q");qi.oninput=()=>{query=qi.value;const p=qi.selectionStart;renderList();const n=$("#q");n.focus();n.setSelectionRange(p,p)};
+ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>jumpSheet(+b.dataset.s));
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab))}
+function jumpSheet(n){const s=D.s[n-1],el=document.createElement("div");el.className="sheet";
+ el.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="jh"><h3 id="jh">Zu Sure ${n} springen?</h3><p>${esc(s[1])} (${esc(s[2])}). Dein Lesefortschritt wird auf diese Stelle gesetzt.</p>
+ <label class="row" style="padding:0;border:0"><span class="grow">Ab Vers</span><span class="step"><button type="button" id="vm" aria-label="weniger">−</button><output id="vv">1</output><button type="button" id="vp" aria-label="mehr">+</button></span></label>
+ <button class="btn primary" id="jy">Springen</button><button class="btn sec" id="jn">Abbrechen</button></div>`;
+ document.body.appendChild(el);let v=1;const upd=()=>{$("#vv").textContent=v};
+ $("#vm").onclick=()=>{v=Math.max(1,v-1);upd()};$("#vp").onclick=()=>{v=Math.min(s[4],v+1);upd()};
+ $("#jn").onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()};
+ $("#jy").onclick=()=>{S.pos=offset(n,v);S.review=0;el.remove();anim=true;go("read")}}
+function renderSet(){const L=(k,l)=>`<label class="row"><span class="grow">${l}</span><input type="checkbox" class="switch" data-lay="${k}" ${S.layers[k]?"checked":""}></label>`;
+ const seg=(id,opts,cur)=>`<div class="seg" role="group" id="${id}">${opts.map(([k,l])=>`<button data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div>`;
+ app.innerHTML=`<div class="screen"><main class="wrap"><h1 class="ttl">Einstellungen</h1>
+ <div><p class="ghead">Tagesziel</p><div class="group"><div class="row"><span class="grow">Verse pro Tag</span><span class="step"><button id="dm" aria-label="weniger">−</button><output id="dv">${S.perDay}</output><button id="dp" aria-label="mehr">+</button></span></div>
+ <div class="row"><span class="grow">Voraussichtlich fertig</span><span class="val" id="dur">${dur(daysLeft())}</span></div></div></div>
+ <div><p class="ghead">Ebenen</p><div class="group">${L("ar","Arabisch")}${L("lat","Lautschrift")}${L("tr","Türkisch (Diyanet)")}${L("de","Deutsch (Henning)")}</div></div>
+ <div><p class="ghead">Arabische Schrift</p><div class="group"><div class="row" style="display:block">${seg("fs",Object.entries(FONTS).map(([k,f])=>[k,f.name]),S.font)}<div class="fontprev" lang="ar">ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ</div></div>
+ <div class="row" style="display:block"><span>Größe Arabisch</span><input type="range" id="as" min="22" max="46" step="1" value="${S.arSize}" aria-label="Größe Arabisch"></div>
+ <div class="row" style="display:block"><span>Größe Text</span><input type="range" id="ts" min="14" max="24" step="1" value="${S.txSize}" aria-label="Größe Text"></div></div>
+ <p class="gfoot">${esc(FONTS[S.font].desc)}. Eine freie Schrift im türkischen Mushaf-Stil gibt es nicht, „Klassisch“ kommt ihm am nächsten.</p></div>
+ <div><p class="ghead">Darstellung</p><div class="group"><div class="row" style="display:block">${seg("th",[["system","Automatisch"],["light","Hell"],["dark","Dunkel"]],S.theme)}</div></div></div>
+ <div><p class="ghead">Erinnerung</p><div class="group"><div class="row"><span class="grow">Uhrzeit</span><input type="time" id="rt" value="${S.time}"></div>
+ <button class="row" id="ics"><span class="grow" style="color:var(--accent)">Als täglichen Kalendereintrag hinzufügen</span></button></div>
+ <p class="gfoot">Für eine echte Mitteilung: Kurzbefehle-App → Automation → Neue Automation → Tageszeit (deine Uhrzeit, täglich, „Sofort ausführen“) → Aktion „Mitteilung anzeigen“ mit Text „Zeit für deine Verse“.</p></div>
+ <div><p class="ghead">Daten</p><div class="group"><div class="row"><span class="grow">Inhalte</span><span class="val">geladen</span></div>
+ <label class="row file"><span class="grow" style="color:var(--accent)">Inhaltsdatei neu laden</span><input type="file" id="imp" accept=".json,application/json"></label>
+ <button class="row" id="exp"><span class="grow" style="color:var(--accent)">Fortschritt sichern</span></button>
+ <label class="row file"><span class="grow" style="color:var(--accent)">Fortschritt wiederherstellen</span><input type="file" id="rst" accept=".json,application/json"></label>
+ <button class="row" id="reset"><span class="grow danger">Fortschritt zurücksetzen</span></button></div>
+ <p class="gfoot">Dein Fortschritt bleibt auf diesem iPhone gespeichert. Sichere ihn ab und zu, bevor du Safari-Daten löschst.</p></div>
+ <div><p class="ghead">Quellen</p><div class="group"><div class="row"><span class="grow smeta" style="font-size:14px">Arabischer Text und Lautschrift: Tanzil / quran-api. Türkisch und Erklärungen: Diyanet Kur'an-ı Kerim Meali. Deutsch: Max Henning. Schriften: King Fahd Complex (KFGQPC), Amiri, Scheherazade (SIL).</span></div></div></div>
+ </main></div>${tabs()}`;
+ $("#dm").onclick=()=>setDay(-1);$("#dp").onclick=()=>setDay(1);
+ document.querySelectorAll("[data-lay]").forEach(c=>c.onchange=()=>{S.layers[c.dataset.lay]=c.checked?1:0;save()});
+ document.querySelectorAll("#fs [data-v]").forEach(b=>b.onclick=()=>{S.font=b.dataset.v;save();renderSet()});
+ document.querySelectorAll("#th [data-v]").forEach(b=>b.onclick=()=>{S.theme=b.dataset.v;save();renderSet()});
+ $("#as").oninput=e=>{S.arSize=+e.target.value;applyLook();save()};$("#ts").oninput=e=>{S.txSize=+e.target.value;applyLook();save()};
+ $("#rt").onchange=e=>{S.time=e.target.value||"07:30";save()};$("#ics").onclick=ics;
+ $("#imp").onchange=importFile;$("#exp").onclick=exportProg;$("#rst").onchange=restoreProg;$("#reset").onclick=resetSheet;
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab))}
+function setDay(d){S.perDay=Math.max(1,Math.min(100,S.perDay+d));save();$("#dv").textContent=S.perDay;$("#dur").textContent=dur(daysLeft())}
+function dl(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function ics(){const[h,m]=S.time.split(":"),d=today().replace(/-/g,"");
+ dl("vers-erinnerung.ics",["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Vers fuer Vers//DE","BEGIN:VEVENT","UID:vfv-daily-"+d+"@vers","DTSTAMP:"+d+"T000000Z","DTSTART:"+d+"T"+h+m+"00","DURATION:PT10M","RRULE:FREQ=DAILY","SUMMARY:Vers für Vers","DESCRIPTION:Heute "+S.perDay+" Verse lesen.","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Zeit für deine Verse","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n"),"text/calendar")}
+function exportProg(){dl("vers-fortschritt-"+today()+".json",JSON.stringify({app:"versfuervers-progress",state:S}),"application/json")}
+async function restoreProg(e){const f=e.target.files&&e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=="versfuervers-progress")throw 0;S={...DEF,...j.state,layers:{...DEF.layers,...j.state.layers}};save();toast("Fortschritt wiederhergestellt");render()}catch(x){toast("Diese Datei ist keine Fortschritts-Sicherung.")}}
+function resetSheet(){const el=document.createElement("div");el.className="sheet";el.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true"><h3>Fortschritt zurücksetzen?</h3><p>Du beginnst wieder bei Sure 1, Vers 1. Serie und Tageszähler werden gelöscht.</p><button class="btn primary" id="ry" style="background:var(--danger)">Zurücksetzen</button><button class="btn sec" id="rn">Abbrechen</button></div>`;document.body.appendChild(el);
+ $("#rn").onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()};$("#ry").onclick=()=>{Object.assign(S,{pos:0,streak:0,lastDate:"",n:0,review:0});save();el.remove();go("read")}}
+/* ---------- boot ---------- */
+(async()=>{applyLook();
+ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ try{const d=await dbGet("content");if(valid(d))D=d}catch(e){}
+ render()})();
+</script>
+</body>
+</html>
