@@ -249,7 +249,7 @@ function jumpSheet(n){const s=D.s[n-1],el=document.createElement("div");el.class
  $("#vm").onclick=()=>{v=Math.max(1,v-1);upd()};$("#vp").onclick=()=>{v=Math.min(s[4],v+1);upd()};
  $("#jn").onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()};
  $("#jy").onclick=()=>{S.pos=offset(n,v);S.review=0;el.remove();anim=true;go("read")}}
-function renderSet(){const L=(k,l)=>`<label class="row"><span class="grow">${l}</span><input type="checkbox" class="switch" data-lay="${k}" ${S.layers[k]?"checked":""}></label>`;
+function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class="grow">${l}</span><input type="checkbox" class="switch" data-lay="${k}" ${S.layers[k]?"checked":""}></label>`;
  const seg=(id,opts,cur)=>`<div class="seg" role="group" id="${id}">${opts.map(([k,l])=>`<button data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div>`;
  app.innerHTML=`<div class="screen"><main class="wrap"><h1 class="ttl">Einstellungen</h1>
  <div><p class="ghead">Tagesziel</p><div class="group"><div class="row"><span class="grow">Verse pro Tag</span><span class="step"><button id="dm" aria-label="weniger">−</button><output id="dv">${S.perDay}</output><button id="dp" aria-label="mehr">+</button></span></div>
