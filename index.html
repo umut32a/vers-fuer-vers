@@ -143,8 +143,8 @@ input[type=time]{background:var(--card2);border:0;border-radius:8px;padding:6px 
 <script>
 "use strict";
 const KEY="vfv.state.v1";
-const FONTS={hafs:{css:'"QHafs",serif',name:"Medina",desc:"KFGQPC Uthmanic Hafs"},amiri:{css:'"QAmiri",serif',name:"Klassisch",desc:"Amiri Quran"},sch:{css:'"QSch",serif',name:"Schlicht",desc:"Scheherazade New"}};
-const DEF={pos:0,perDay:5,streak:0,lastDate:"",today:"",n:0,layers:{ar:1,lat:1,tr:1,de:1},review:0,noteLang:"de",font:"hafs",arSize:30,txSize:17,theme:"system",time:"07:30",tab:"read",installHint:1};
+const FONTS={hamd:{css:'"QHamd",serif',name:"Türkisch",desc:"Shaikh Hamdullah Mushaf (Diyanet), türkische Schreibweise",tr:1},hafs:{css:'"QHafs",serif',name:"Medina",desc:"KFGQPC Uthmanic Hafs, Medina-Schreibweise"},amiri:{css:'"QAmiri",serif',name:"Klassisch",desc:"Amiri Quran, Medina-Schreibweise"},sch:{css:'"QSch",serif',name:"Schlicht",desc:"Scheherazade New, Medina-Schreibweise"}};
+const DEF={pos:0,perDay:5,streak:0,lastDate:"",today:"",n:0,layers:{ar:1,lat:1,tr:1,de:1},review:0,noteLang:"de",font:"hamd",fontMig:1,arSize:30,txSize:17,theme:"system",time:"07:30",tab:"read",installHint:1};
 let S=load(),D=null,view=S.tab||"read",anim=false,query="";
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -153,7 +153,10 @@ const today=()=>dk(new Date());
 const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j)return{...DEF,...j,layers:{...DEF.layers,...(j.layers||{})}}}catch(e){}return{...DEF,layers:{...DEF.layers}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function applyLook(){const r=document.documentElement;r.style.setProperty("--ar",FONTS[S.font].css);r.style.setProperty("--ar-size",S.arSize+"px");r.style.setProperty("--tx-size",S.txSize+"px");if(S.theme==="system")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme)}
+function hasHamd(){return !!(D&&D.fonts&&D.fonts.hamd&&D.v[0][4])}
+function curFont(){return S.font==="hamd"&&!hasHamd()?"hafs":S.font}
+function arText(v){return curFont()==="hamd"?v[4]:v[0]}
+function applyLook(){const r=document.documentElement;r.style.setProperty("--ar",FONTS[curFont()].css);r.style.setProperty("--ar-size",S.arSize+"px");r.style.setProperty("--tx-size",S.txSize+"px");if(S.theme==="system")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme)}
 function toast(t){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 /* ---------- storage of imported content (IndexedDB) ---------- */
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("vfv",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -192,7 +195,7 @@ function welcome(err){app.innerHTML=`<div class="screen"><div class="wrap hero">
  ${err?`<p class="err">${esc(err)}</p>`:""}
  </div></div>`;$("#imp").onchange=importFile}
 async function importFile(e){const f=e.target.files&&e.target.files[0];if(!f)return;
- try{const d=JSON.parse(await f.text());if(!valid(d))throw new Error("bad");await dbSet("content",d);D=d;S.tab="read";view="read";save();render();toast("Inhalte geladen")}
+ try{const d=JSON.parse(await f.text());if(!valid(d))throw new Error("bad");await dbSet("content",d);D=d;await loadFonts();if(hasHamd()&&S.fontMig!==2){S.font="hamd";S.fontMig=2}S.tab="read";view="read";save();render();toast("Inhalte geladen")}
  catch(x){if(D){toast("Diese Datei passt nicht. Wähle „koran-daten.json“.")}else welcome("Diese Datei passt nicht. Bitte wähle „koran-daten.json“ aus dem Chat.")}}
 function render(){applyLook();rollDay();if(!D)return welcome();
  if(view==="read")S.review?renderReview():renderRead();else if(view==="list")renderList();else renderSet();
@@ -205,7 +208,7 @@ function renderRead(){const L=S.pos<D.v.length?loc(S.pos):null,pct=S.pos/D.v.len
  else{const v=D.v[S.pos],g=D.g[v[3]],s=L.s;
   top=`<div class="sname"><h1>${s[0]}. ${esc(s[1])} <span class="tr">${esc(s[2])}</span></h1><span class="vpos">Vers ${L.v} / ${s[4]}</span></div>`;
   const lay=S.layers,parts=[];
-  if(lay.ar)parts.push(`<section class="card" aria-label="Arabisch"><p class="ar" lang="ar">${esc(v[0])} <span class="end">﴿${AR(L.v)}﴾</span></p></section>`);
+  if(lay.ar)parts.push(`<section class="card" aria-label="Arabisch"><p class="ar" lang="ar">${esc(arText(v))} <span class="end">﴿${AR(L.v)}﴾</span></p></section>`);
   if(lay.lat)parts.push(`<section class="card"><p class="lbl">Lautschrift</p><p class="lat">${esc(v[1]).replace(/\(([^)]*)\)/g,"<em>($1)</em>")}</p></section>`);
   if(lay.tr)parts.push(`<section class="card"><p class="lbl"><span>Türkçe</span><span>Diyanet</span></p><p class="txt" lang="tr">${esc(g[3]).replace(/\[(\d+)\]/g,"<sup>$1</sup>")}</p>${g[1]!==g[2]?`<p class="grp">Gemeinsam übersetzt: Verse ${g[1]} bis ${g[2]}</p>`:""}</section>`);
   if(lay.de)parts.push(`<section class="card"><p class="lbl"><span>Deutsch</span><span>Henning</span></p><p class="txt" lang="de">${esc(v[2])}</p></section>`);
@@ -255,10 +258,10 @@ function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class=
  <div><p class="ghead">Tagesziel</p><div class="group"><div class="row"><span class="grow">Verse pro Tag</span><span class="step"><button id="dm" aria-label="weniger">−</button><output id="dv">${S.perDay}</output><button id="dp" aria-label="mehr">+</button></span></div>
  <div class="row"><span class="grow">Voraussichtlich fertig</span><span class="val" id="dur">${dur(daysLeft())}</span></div></div></div>
  <div><p class="ghead">Ebenen</p><div class="group">${L("ar","Arabisch")}${L("lat","Lautschrift")}${L("tr","Türkisch (Diyanet)")}${L("de","Deutsch (Henning)")}</div></div>
- <div><p class="ghead">Arabische Schrift</p><div class="group"><div class="row" style="display:block">${seg("fs",Object.entries(FONTS).map(([k,f])=>[k,f.name]),S.font)}<div class="fontprev" lang="ar">ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ</div></div>
+ <div><p class="ghead">Arabische Schrift</p><div class="group"><div class="row" style="display:block">${seg("fs",Object.entries(FONTS).filter(([k])=>k!=="hamd"||hasHamd()).map(([k,f])=>[k,f.name]),curFont())}<div class="fontprev" lang="ar">${esc(arText(D.v[1]))}</div></div>
  <div class="row" style="display:block"><span>Größe Arabisch</span><input type="range" id="as" min="22" max="46" step="1" value="${S.arSize}" aria-label="Größe Arabisch"></div>
  <div class="row" style="display:block"><span>Größe Text</span><input type="range" id="ts" min="14" max="24" step="1" value="${S.txSize}" aria-label="Größe Text"></div></div>
- <p class="gfoot">${esc(FONTS[S.font].desc)}. Eine freie Schrift im türkischen Mushaf-Stil gibt es nicht, „Klassisch“ kommt ihm am nächsten.</p></div>
+ <p class="gfoot">${esc(FONTS[curFont()].desc)}.${hasHamd()?"":" Für die türkische Mushaf-Schrift die neue Inhaltsdatei laden."}</p></div>
  <div><p class="ghead">Darstellung</p><div class="group"><div class="row" style="display:block">${seg("th",[["system","Automatisch"],["light","Hell"],["dark","Dunkel"]],S.theme)}</div></div></div>
  <div><p class="ghead">Erinnerung</p><div class="group"><div class="row"><span class="grow">Uhrzeit</span><input type="time" id="rt" value="${S.time}"></div>
  <button class="row" id="ics"><span class="grow" style="color:var(--accent)">Als täglichen Kalendereintrag hinzufügen</span></button></div>
@@ -269,7 +272,7 @@ function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class=
  <label class="row file"><span class="grow" style="color:var(--accent)">Fortschritt wiederherstellen</span><input type="file" id="rst" accept=".json,application/json"></label>
  <button class="row" id="reset"><span class="grow danger">Fortschritt zurücksetzen</span></button></div>
  <p class="gfoot">Dein Fortschritt bleibt auf diesem iPhone gespeichert. Sichere ihn ab und zu, bevor du Safari-Daten löschst.</p></div>
- <div><p class="ghead">Quellen</p><div class="group"><div class="row"><span class="grow smeta" style="font-size:14px">Arabischer Text und Lautschrift: Tanzil / quran-api. Türkisch und Erklärungen: Diyanet Kur'an-ı Kerim Meali. Deutsch: Max Henning. Schriften: King Fahd Complex (KFGQPC), Amiri, Scheherazade (SIL).</span></div></div></div>
+ <div><p class="ghead">Quellen</p><div class="group"><div class="row"><span class="grow smeta" style="font-size:14px">Arabischer Text und Lautschrift: Tanzil / quran-api. Türkisch und Erklärungen: Diyanet Kur'an-ı Kerim Meali. Deutsch: Max Henning. Arabisch in türkischer Schreibweise: Diyanet-Mushaf (alperenugus/Kuran, CC BY 4.0). Schriften: Shaikh Hamdullah Mushaf (Diyanet), King Fahd Complex (KFGQPC), Amiri, Scheherazade (SIL).</span></div></div></div>
  </main></div>${tabs()}`;
  $("#dm").onclick=()=>setDay(-1);$("#dp").onclick=()=>setDay(1);
  document.querySelectorAll("[data-lay]").forEach(c=>c.onchange=()=>{S.layers[c.dataset.lay]=c.checked?1:0;save()});
@@ -287,11 +290,13 @@ function exportProg(){dl("vers-fortschritt-"+today()+".json",JSON.stringify({app
 async function restoreProg(e){const f=e.target.files&&e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=="versfuervers-progress")throw 0;S={...DEF,...j.state,layers:{...DEF.layers,...j.state.layers}};save();toast("Fortschritt wiederhergestellt");render()}catch(x){toast("Diese Datei ist keine Fortschritts-Sicherung.")}}
 function resetSheet(){const el=document.createElement("div");el.className="sheet";el.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true"><h3>Fortschritt zurücksetzen?</h3><p>Du beginnst wieder bei Sure 1, Vers 1. Serie und Tageszähler werden gelöscht.</p><button class="btn primary" id="ry" style="background:var(--danger)">Zurücksetzen</button><button class="btn sec" id="rn">Abbrechen</button></div>`;document.body.appendChild(el);
  $("#rn").onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()};$("#ry").onclick=()=>{Object.assign(S,{pos:0,streak:0,lastDate:"",n:0,review:0});save();el.remove();go("read")}}
+async function loadFonts(){if(!hasHamd())return;try{const b=Uint8Array.from(atob(D.fonts.hamd),c=>c.charCodeAt(0));const f=new FontFace("QHamd",b.buffer);await f.load();document.fonts.add(f)}catch(e){}}
 /* ---------- boot ---------- */
 (async()=>{applyLook();
  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
  try{const d=await dbGet("content");if(valid(d))D=d}catch(e){}
+ if(D)await loadFonts();
  render()})();
 </script>
 </body>
