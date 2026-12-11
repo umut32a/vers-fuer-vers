@@ -274,7 +274,7 @@ function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class=
  <button class="row" id="reset"><span class="grow danger">Fortschritt zurücksetzen</span></button></div>
  <p class="gfoot">Dein Fortschritt bleibt auf diesem iPhone gespeichert. Sichere ihn ab und zu, bevor du Safari-Daten löschst.</p></div>
  <div><p class="ghead">Quellen</p><div class="group"><div class="row"><span class="grow smeta" style="font-size:14px">Arabischer Text und Lautschrift: Tanzil / quran-api. Türkisch und Erklärungen: Diyanet Kur'an-ı Kerim Meali. Deutsch: Max Henning. Mazedonisch (lateinisch): Hasan Gilo. Arabisch in türkischer Schreibweise: Diyanet-Mushaf (alperenugus/Kuran, CC BY 4.0). Schriften: Shaikh Hamdullah Mushaf (Diyanet), King Fahd Complex (KFGQPC), Amiri, Scheherazade (SIL).</span></div></div></div>
- <p class="gfoot" style="text-align:center">App-Version 5</p></main></div>${tabs()}`;
+ <p class="gfoot" style="text-align:center">App-Version 6</p></main></div>${tabs()}`;
  $("#dm").onclick=()=>setDay(-1);$("#dp").onclick=()=>setDay(1);
  document.querySelectorAll("[data-lay]").forEach(c=>c.onchange=()=>{S.layers[c.dataset.lay]=c.checked?1:0;save()});
  document.querySelectorAll("#fs [data-v]").forEach(b=>b.onclick=()=>{S.font=b.dataset.v;save();renderSet()});
