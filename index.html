@@ -213,7 +213,7 @@ function done(){if(S.pos>=D.v.length)return;rollDay();const t=today(),y=new Date
  if(S.lastDate!==t){S.streak=S.lastDate===dk(y)?S.streak+1:1;S.lastDate=t}
  S.days[t]=(S.days[t]||0)+1;stopAudio();reveal=0;const sn=loc(S.pos).s[0];S.pos++;S.n++;if(S.pos>=D.v.length||loc(S.pos).s[0]!==sn)S.review=sn;
  if(S.n===S.perDay)toast("Tagesziel erreicht");anim=true;save();render();scrollTo(0,0)}
-function back(){if(S.pos<=0)return;stopAudio();reveal=0;if(S.review){S.review=0;anim=true;save();render();scrollTo(0,0);return}S.pos--;if(S.today===today()&&S.n>0){S.n--;const t=today();if(S.days[t])S.days[t]--}anim=true;save();render();scrollTo(0,0)}
+function back(){if(S.pos<=0)return;stopAudio();reveal=0;S.review=0;S.pos--;if(S.today===today()&&S.n>0){S.n--;const t=today();if(S.days[t])S.days[t]--}anim=true;save();render();scrollTo(0,0)}
 function go(tab){view=tab;S.tab=tab;save();render();scrollTo(0,0)}
 /* ---------- icons ---------- */
 const IC={read:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5v13"/></svg>',
@@ -254,6 +254,7 @@ function render(){applyLook();rollDay();if(!D)return welcome();
 function installHint(){if(!S.installHint||navigator.standalone||matchMedia("(display-mode: standalone)").matches)return"";
  return `<div class="banner" id="ih">Tipp: In Safari auf „Teilen“ und „Zum Home-Bildschirm“ tippen. Dann startet „Vers für Vers“ wie eine App. <button class="link" id="ihx">Ausblenden</button></div>`}
 function metaLine(pos){if(!M)return"";const m=M[pos];return `<div class="meta"><span>Seite ${m[0]}</span><span>·</span><span>Cüz ${m[1]}</span>${m[2]?`<span>·</span><span class="sj">Secde-Vers</span>`:""}</div>`}
+function curStreak(){const y=new Date();y.setDate(y.getDate()-1);return S.lastDate===today()||S.lastDate===dk(y)?S.streak:0}
 function backupDue(){return S.pos>20&&Date.now()-(S.lastBackup||0)>7*864e5}
 function renderRead(){const L=S.pos<D.v.length?loc(S.pos):null,pct=S.pos/D.v.length*100,nT=S.today===today()?S.n:0;
  let top,body;
@@ -279,7 +280,7 @@ function renderRead(){const L=S.pos<D.v.length?loc(S.pos):null,pct=S.pos/D.v.len
  anim=false;
  const goal=nT>=S.perDay;
  app.innerHTML=`<div class="screen"><header class="top"><div class="top-in"><div class="hrow">${archSvg(pct)}<div class="sname" style="display:block">${top}</div></div>
-  <div class="chips"><span class="chip${goal?" ok":""}">Heute <b>${nT}/${S.perDay}</b></span><span class="chip"><b>${S.streak}</b> ${S.streak===1?"Tag":"Tage"} in Folge</span><span class="chip"><b>${pct.toFixed(1).replace(".",",")} %</b></span></div>
+  <div class="chips"><span class="chip${goal?" ok":""}">Heute <b>${nT}/${S.perDay}</b></span><span class="chip"><b>${curStreak()}</b> ${curStreak()===1?"Tag":"Tage"} in Folge</span><span class="chip"><b>${pct.toFixed(1).replace(".",",")} %</b></span></div>
  </div></header><main class="wrap" id="rd">${installHint()}${backupDue()?`<div class="banner">Deine letzte Sicherung ist über eine Woche her. <button class="link" id="bk">Jetzt sichern</button></div>`:""}${goal&&L?`<div class="banner">Tagesziel erreicht. Du kannst weiterlesen oder morgen fortfahren.</div>`:""}${body}</main></div>
  <div class="act"><div class="act-in"><button class="btn sec icon" id="back" aria-label="Ein Vers zurück" ${S.pos?"":"disabled"}>‹</button><button class="btn primary" id="done" ${L?"":"disabled"}>Gelesen</button></div></div>${tabs()}`;
  $("#done").onclick=done;$("#back").onclick=back;
@@ -338,10 +339,10 @@ function jumpPos(p){const L=loc(p),el=document.createElement("div");el.className
  document.body.appendChild(el);$("#jn").onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()};
  $("#jy").onclick=()=>{stopAudio();reveal=0;S.pos=p;S.review=0;el.remove();anim=true;go("read")}}
 /* ---------- search ---------- */
-function renderSearch(){const q=(S.sq||"").trim(),ql=q.toLocaleLowerCase("tr"),lang=S.sLang;let hits=[],more=0;
+function renderSearch(){const lang=S.sLang,lc=lang==="tr"?"tr":"de",q=(S.sq||"").trim(),ql=q.toLocaleLowerCase(lc);let hits=[],more=0;
  if(ql.length>=3){for(let p=0;p<D.v.length;p++){const v=D.v[p],t=lang==="de"?v[2]:lang==="mk"?(v[5]||""):D.g[v[3]][3].replace(/\[\d+\]/g,"");
-   if(t.toLocaleLowerCase("tr").includes(ql)){if(lang==="tr"&&hits.length&&D.v[hits[hits.length-1][0]][3]===v[3])continue;if(hits.length<150)hits.push([p,t]);else more++}}}
- const mk=t=>{const i=t.toLocaleLowerCase("tr").indexOf(ql),a=Math.max(0,i-60),e=Math.min(t.length,i+ql.length+80);return (a?"…":"")+esc(t.slice(a,i))+"<mark>"+esc(t.slice(i,i+ql.length))+"</mark>"+esc(t.slice(i+ql.length,e))+(e<t.length?"…":"")};
+   if(t.toLocaleLowerCase(lc).includes(ql)){if(lang==="tr"&&hits.length&&D.v[hits[hits.length-1][0]][3]===v[3])continue;if(hits.length<150)hits.push([p,t]);else more++}}}
+ const mk=t=>{const i=t.toLocaleLowerCase(lc).indexOf(ql),a=Math.max(0,i-60),e=Math.min(t.length,i+ql.length+80);return (a?"…":"")+esc(t.slice(a,i))+"<mark>"+esc(t.slice(i,i+ql.length))+"</mark>"+esc(t.slice(i+ql.length,e))+(e<t.length?"…":"")};
  const seg=`<div class="seg" role="group" id="sg"><button data-v="de" aria-pressed="${lang==="de"}">Deutsch</button><button data-v="tr" aria-pressed="${lang==="tr"}">Türkçe</button>${D.v[0][5]?`<button data-v="mk" aria-pressed="${lang==="mk"}">Makedonski</button>`:""}</div>`;
  app.innerHTML=`<div class="screen"><main class="wrap"><h1 class="ttl">Suche</h1>${seg}
  <input class="search" id="sq" type="search" placeholder="${lang==="tr"?"z. B. sabır":lang==="mk"?"npr. trpenie":"z. B. Geduld"}" value="${esc(q)}" autocomplete="off">
@@ -364,14 +365,14 @@ function renderProg(){const pct=S.pos/D.v.length*100,dates=Object.keys(S.days).f
   cal+=`<span class="d ${n>=S.perDay?"l2":n>0?"l1":""} ${k===today()?"t":""}" style="${fut?"opacity:.35":""}" title="${k}: ${n}">${d.getDate()}</span>`}
  const j2=M?firstPos(p=>M[p][1]>=2):99999,juzDone=M&&S.pos>0?M[S.pos-1][1]-(S.pos<6236&&M[S.pos][1]===M[S.pos-1][1]?1:0):0;
  const ms=[["Erster Vers gelesen",S.pos>=1],["Al-Fatiha abgeschlossen",S.pos>=7],["100 Verse",S.pos>=100],["Erster Cüz abgeschlossen",S.pos>=j2],["Sure Al-Baqara abgeschlossen",S.pos>=293],["1.000 Verse",S.pos>=1000],["7 Tage in Folge",best>=7],["Die Hälfte des Korans",S.pos>=3118],["30 Tage in Folge",best>=30],["Hatim: alle 6.236 Verse",S.pos>=6236]];
- const goalTxt=S.goalDate?(()=>{const days=Math.max(1,Math.ceil((new Date(S.goalDate+"T12:00")-t)/864e5));return `Bis ${new Date(S.goalDate+"T12:00").toLocaleDateString("de-DE")} brauchst du <b>${Math.ceil((6236-S.pos)/days)}</b> Verse pro Tag.`})():"Wähle ein Datum, bis wann du den Koran einmal ganz lesen möchtest.";
+ const goalTxt=S.goalDate?(()=>{const raw=Math.ceil((new Date(S.goalDate+"T12:00")-t)/864e5);if(raw<1)return "Dieses Datum liegt nicht in der Zukunft. Wähle ein späteres.";const days=raw;return `Bis ${new Date(S.goalDate+"T12:00").toLocaleDateString("de-DE")} brauchst du <b>${Math.ceil((6236-S.pos)/days)}</b> Verse pro Tag.`})():"Wähle ein Datum, bis wann du den Koran einmal ganz lesen möchtest.";
  app.innerHTML=`<div class="screen"><main class="wrap"><h1 class="ttl">Fortschritt</h1>
  <div class="big-arch">${archSvg(pct,1)}<div class="pc"><b>${pct.toFixed(1).replace(".",",")} %</b><span>${S.pos.toLocaleString("de-DE")} von 6.236</span></div></div>
- <div class="stats"><div class="stat"><b>${S.streak}</b><span>Tage in Folge</span></div><div class="stat"><b>${best}</b><span>längste Serie</span></div><div class="stat"><b>${M&&S.pos<6236?M[S.pos][0]:604}</b><span>Seite im Koran</span></div>
+ <div class="stats"><div class="stat"><b>${curStreak()}</b><span>Tage in Folge</span></div><div class="stat"><b>${best}</b><span>längste Serie</span></div><div class="stat"><b>${M&&S.pos<6236?M[S.pos][0]:604}</b><span>Seite im Koran</span></div>
  <div class="stat"><b>${M&&S.pos<6236?M[S.pos][1]:30}</b><span>aktueller Cüz</span></div><div class="stat"><b>${Math.max(0,juzDone)}</b><span>Cüz fertig</span></div><div class="stat"><b>${dates.length}</b><span>Lesetage</span></div></div>
  <div><p class="ghead">Die letzten 5 Wochen</p><div class="cal">${cal}</div><p class="gfoot">Kräftig: Tagesziel erreicht. Hell: gelesen, Ziel noch nicht erreicht.</p></div>
  <div><p class="ghead">Hatim-Ziel</p><div class="group"><div class="row"><span class="grow">Fertig bis</span><input type="date" id="gd" value="${S.goalDate}" style="background:var(--card2);border:0;border-radius:8px;padding:6px 10px"></div>
- <div class="row"><span class="grow" style="font-size:15px">${goalTxt}</span></div>${S.goalDate?`<button class="row" id="ga"><span class="grow" style="color:var(--accent)">Als Tagesziel übernehmen</span></button>`:""}</div></div>
+ <div class="row"><span class="grow" style="font-size:15px">${goalTxt}</span></div>${S.goalDate&&new Date(S.goalDate+"T12:00")>t?`<button class="row" id="ga"><span class="grow" style="color:var(--accent)">Als Tagesziel übernehmen</span></button>`:""}</div></div>
  <div><p class="ghead">Meilensteine</p><div class="group">${ms.map(([l,ok])=>`<div class="ms ${ok?"ok":"no"}"><i>${ok?"★":"·"}</i><span>${l}</span></div>`).join("")}</div></div>
  </main></div>${tabs()}`;
  $("#gd").onchange=e=>{S.goalDate=e.target.value;save();renderProg()};
@@ -410,7 +411,7 @@ function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class=
  <button class="row" id="reset"><span class="grow danger">Fortschritt zurücksetzen</span></button></div>
  <p class="gfoot">Beim Sichern öffnet sich das Teilen-Menü. Wähle „In Dateien sichern“ und dort iCloud Drive, dann ist die Sicherung auch in der Cloud. Lesezeichen, Notizen und Lesetage sind mit drin.</p></div>
  <div><p class="ghead">Quellen</p><div class="group"><div class="row"><span class="grow smeta" style="font-size:14px">Arabischer Text und Lautschrift: Tanzil / quran-api. Türkisch und Erklärungen: Diyanet Kur'an-ı Kerim Meali. Deutsch: Max Henning. Mazedonisch (lateinisch): Hasan Gilo. Seitenzahlen und Cüz: Diyanet-Mushaf. Rezitation: islamic.network / everyayah.com. Arabisch in türkischer Schreibweise: Diyanet-Mushaf (alperenugus/Kuran, CC BY 4.0). Schriften: Shaikh Hamdullah Mushaf (Diyanet), King Fahd Complex (KFGQPC), Amiri, Scheherazade (SIL).</span></div></div></div>
- <p class="gfoot" style="text-align:center">App-Version 7</p></main></div>${tabs()}`;
+ <p class="gfoot" style="text-align:center">App-Version 8</p></main></div>${tabs()}`;
  $("#dm").onclick=()=>setDay(-1);$("#dp").onclick=()=>setDay(1);
  document.querySelectorAll("[data-lay]").forEach(c=>c.onchange=()=>{S.layers[c.dataset.lay]=c.checked?1:0;save()});
  document.querySelectorAll("#fs [data-v]").forEach(b=>b.onclick=()=>{S.font=b.dataset.v;save();renderSet()});
