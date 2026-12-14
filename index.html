@@ -15,7 +15,6 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>
-@font-face{font-family:"QHafs";src:url(fonts/hafs.woff2) format("woff2");font-display:block}
 @font-face{font-family:"QAmiri";src:url(fonts/amiri.woff2) format("woff2");font-display:block}
 @font-face{font-family:"QSch";src:url(fonts/sch.woff2) format("woff2");font-display:block}
 /* Layout: iOS-style app shell. Fixed tab bar, reading screen = stacked layer cards, thumb-zone action bar */
@@ -23,7 +22,7 @@
  --bg:#f2f1ec;--card:#ffffff;--card2:#f7f6f2;--fg:#1b1f1d;--mute:#6c7470;--line:#e2e0d8;
  --accent:#0b6b57;--accent-2:#e3efeb;--on-accent:#ffffff;--gold:#9a7b2f;--danger:#b3261e;
  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
- --ar:"QHafs",serif;--ar-size:30px;--tx-size:17px;
+ --ar:"QAmiri",serif;--ar-size:30px;--tx-size:17px;
  --tab-h:56px;color-scheme:light
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f0e;--card:#191c1b;--card2:#202423;--fg:#eceeed;--mute:#98a19d;--line:#2b302e;--accent:#4cc3a5;--accent-2:#173029;--on-accent:#062019;--gold:#d2b26a;--danger:#ff8a80;color-scheme:dark}}
@@ -193,7 +192,8 @@ const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j)return{...DEF,...j,layers:{...DEF.layers,...(j.layers||{})},days:j.days||{},marks:j.marks||{}}}catch(e){}return{...DEF,layers:{...DEF.layers},days:{},marks:{}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function hasHamd(){return !!(D&&D.fonts&&D.fonts.hamd&&D.v[0][4])}
-function curFont(){return S.font==="hamd"&&!hasHamd()?"hafs":S.font}
+function hasFont(k){return k==="amiri"||k==="sch"||!!(D&&D.fonts&&D.fonts[k]&&(k!=="hamd"||D.v[0][4]))}
+function curFont(){return hasFont(S.font)?S.font:(hasFont("hamd")?"hamd":"amiri")}
 const TW_QPC={"\u08f0":"\u0657","\u08f1":"\u065e","\u08f2":"\u0656"},TW_STD={"\u08f0":"\u064b","\u08f1":"\u064c","\u08f2":"\u064d"};
 function arText(v){const f=curFont();if(f==="hamd")return v[4];const m=f==="hafs"?TW_QPC:TW_STD;return v[0].replace(/[\u08f0-\u08f2]/g,c=>m[c])}
 function applyLook(){const r=document.documentElement;r.style.setProperty("--ar",FONTS[curFont()].css);r.style.setProperty("--ar-size",S.arSize+"px");r.style.setProperty("--tx-size",S.txSize+"px");if(S.theme==="system")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme)}
@@ -397,7 +397,7 @@ function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class=
  <p class="gfoot">Wischen: nach links zum nächsten Vers, nach rechts zurück.</p></div>
  <div><p class="ghead">Rezitation</p><div class="group">${Object.entries(RECITERS).map(([k,r])=>`<label class="row"><span class="grow">${r[0]}</span><input type="radio" name="rc" value="${k}" ${S.reciter===k?"checked":""} style="accent-color:var(--accent);width:20px;height:20px"></label>`).join("")}</div>
  <p class="gfoot">Die Rezitation wird online geladen, dafür brauchst du Internet.</p></div>
- <div><p class="ghead">Arabische Schrift</p><div class="group"><div class="row" style="display:block">${seg("fs",Object.entries(FONTS).filter(([k])=>k!=="hamd"||hasHamd()).map(([k,f])=>[k,f.name]),curFont())}<div class="fontprev" lang="ar">${esc(arText(D.v[1]))}</div></div>
+ <div><p class="ghead">Arabische Schrift</p><div class="group"><div class="row" style="display:block">${seg("fs",Object.entries(FONTS).filter(([k])=>hasFont(k)).map(([k,f])=>[k,f.name]),curFont())}<div class="fontprev" lang="ar">${esc(arText(D.v[1]))}</div></div>
  <div class="row" style="display:block"><span>Größe Arabisch</span><input type="range" id="as" min="22" max="46" step="1" value="${S.arSize}" aria-label="Größe Arabisch"></div>
  <div class="row" style="display:block"><span>Größe Text</span><input type="range" id="ts" min="14" max="24" step="1" value="${S.txSize}" aria-label="Größe Text"></div></div>
  <p class="gfoot">${esc(FONTS[curFont()].desc)}.${hasHamd()?"":" Für die türkische Mushaf-Schrift die neue Inhaltsdatei laden."}</p></div>
@@ -411,8 +411,8 @@ function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class=
  <label class="row file"><span class="grow" style="color:var(--accent)">Fortschritt wiederherstellen</span><input type="file" id="rst" accept=".json,application/json"></label>
  <button class="row" id="reset"><span class="grow danger">Fortschritt zurücksetzen</span></button></div>
  <p class="gfoot">Beim Sichern öffnet sich das Teilen-Menü. Wähle „In Dateien sichern“ und dort iCloud Drive, dann ist die Sicherung auch in der Cloud. Lesezeichen, Notizen und Lesetage sind mit drin.</p></div>
- <div><p class="ghead">Quellen</p><div class="group"><div class="row"><span class="grow smeta" style="font-size:14px">Arabischer Text und Lautschrift: Tanzil / quran-api. Türkisch und Erklärungen: Diyanet Kur'an-ı Kerim Meali. Deutsch: Max Henning. Mazedonisch (lateinisch): Hasan Gilo. Seitenzahlen und Cüz: Diyanet-Mushaf. Rezitation: islamic.network / everyayah.com. Arabisch in türkischer Schreibweise: Diyanet-Mushaf (alperenugus/Kuran, CC BY 4.0). Schriften: Shaikh Hamdullah Mushaf (Diyanet), King Fahd Complex (KFGQPC), Amiri, Scheherazade (SIL).</span></div></div></div>
- <p class="gfoot" style="text-align:center">App-Version 8</p></main></div>${tabs()}`;
+ <div><p class="ghead">Quellen</p><div class="group"><div class="row"><span class="grow smeta" style="font-size:14px">Arabischer Text und Lautschrift: Tanzil / quran-api. Türkisch und Erklärungen: Diyanet Kur'an-ı Kerim Meali. Deutsch: Max Henning. Mazedonisch (lateinisch): Hasan Gilo. Seitenzahlen und Cüz: Diyanet-Mushaf. Rezitation: islamic.network / everyayah.com. Arabisch in türkischer Schreibweise: Diyanet-Mushaf (alperenugus/Kuran, CC BY 4.0). Schriften: Shaikh Hamdullah Mushaf (Diyanet) und KFGQPC Uthmanic Hafs (King Fahd Complex) nur aus deiner Inhaltsdatei, Amiri und Scheherazade (SIL, OFL).</span></div></div></div>
+ <p class="gfoot" style="text-align:center">App-Version 9</p></main></div>${tabs()}`;
  $("#dm").onclick=()=>setDay(-1);$("#dp").onclick=()=>setDay(1);
  document.querySelectorAll("[data-lay]").forEach(c=>c.onchange=()=>{S.layers[c.dataset.lay]=c.checked?1:0;save()});
  document.querySelectorAll("#fs [data-v]").forEach(b=>b.onclick=()=>{S.font=b.dataset.v;save();renderSet()});
@@ -433,7 +433,7 @@ async function exportProg(){const name="vers-fortschritt-"+today()+".json",txt=J
 async function restoreProg(e){const f=e.target.files&&e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=="versfuervers-progress")throw 0;S={...DEF,...j.state,layers:{...DEF.layers,...j.state.layers},days:j.state.days||{},marks:j.state.marks||{}};save();toast("Fortschritt wiederhergestellt");render()}catch(x){toast("Diese Datei ist keine Fortschritts-Sicherung.")}}
 function resetSheet(){const el=document.createElement("div");el.className="sheet";el.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true"><h3>Fortschritt zurücksetzen?</h3><p>Du beginnst wieder bei Sure 1, Vers 1. Serie und Tageszähler werden gelöscht.</p><button class="btn primary" id="ry" style="background:var(--danger)">Zurücksetzen</button><button class="btn sec" id="rn">Abbrechen</button></div>`;document.body.appendChild(el);
  $("#rn").onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()};$("#ry").onclick=()=>{Object.assign(S,{pos:0,streak:0,lastDate:"",n:0,review:0,days:{}});save();el.remove();go("read")}}
-async function loadFonts(){if(!hasHamd())return;try{const b=Uint8Array.from(atob(D.fonts.hamd),c=>c.charCodeAt(0));const f=new FontFace("QHamd",b.buffer);await f.load();document.fonts.add(f)}catch(e){}}
+async function loadFonts(){if(!D||!D.fonts)return;for(const[k,fam]of[["hamd","QHamd"],["hafs","QHafs"]]){if(!D.fonts[k])continue;try{const b=Uint8Array.from(atob(D.fonts[k]),c=>c.charCodeAt(0));const f=new FontFace(fam,b.buffer);await f.load();document.fonts.add(f)}catch(e){}}}
 /* ---------- boot ---------- */
 (async()=>{applyLook();
  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});

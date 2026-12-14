@@ -6,4 +6,4 @@ Die Übersetzungstexte sind nicht Teil dieses Repos. Sie werden beim ersten Star
 
 Arabischer Text in türkischer Schreibweise: Diyanet-Mushaf über [alperenugus/Kuran](https://github.com/alperenugus/Kuran) (CC BY 4.0). Die Shaikh-Hamdullah-Schrift (Diyanet) ist nicht im Repo, sie steckt in der lokalen Inhaltsdatei.
 
-Schriften: KFGQPC Uthmanic Script Hafs (King Fahd Complex), Amiri Quran (OFL), Scheherazade New (SIL OFL).
+Schriften im Repo: Amiri Quran und Scheherazade New (SIL OFL). Die Schriften von Diyanet und King Fahd Complex sind nicht im Repo, sie kommen aus der lokalen Inhaltsdatei.
