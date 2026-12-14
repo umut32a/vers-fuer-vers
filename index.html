@@ -194,7 +194,8 @@ function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j)return{..
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function hasHamd(){return !!(D&&D.fonts&&D.fonts.hamd&&D.v[0][4])}
 function curFont(){return S.font==="hamd"&&!hasHamd()?"hafs":S.font}
-function arText(v){return curFont()==="hamd"?v[4]:v[0]}
+const TW_QPC={"\u08f0":"\u0657","\u08f1":"\u065e","\u08f2":"\u0656"},TW_STD={"\u08f0":"\u064b","\u08f1":"\u064c","\u08f2":"\u064d"};
+function arText(v){const f=curFont();if(f==="hamd")return v[4];const m=f==="hafs"?TW_QPC:TW_STD;return v[0].replace(/[\u08f0-\u08f2]/g,c=>m[c])}
 function applyLook(){const r=document.documentElement;r.style.setProperty("--ar",FONTS[curFont()].css);r.style.setProperty("--ar-size",S.arSize+"px");r.style.setProperty("--tx-size",S.txSize+"px");if(S.theme==="system")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme)}
 function toast(t){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 /* ---------- storage of imported content (IndexedDB) ---------- */
