@@ -37,7 +37,7 @@ button{cursor:pointer}
 .screen{min-height:100%;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 96px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 /* top bar */
-.top{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px)) 10px}
+.top{position:relative;z-index:5;background:var(--bg);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px)) 10px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
 .top-in{max-width:680px;margin:0 auto}
 .sname{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
@@ -412,7 +412,7 @@ function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class=
  <button class="row" id="reset"><span class="grow danger">Fortschritt zurücksetzen</span></button></div>
  <p class="gfoot">Beim Sichern öffnet sich das Teilen-Menü. Wähle „In Dateien sichern“ und dort iCloud Drive, dann ist die Sicherung auch in der Cloud. Lesezeichen, Notizen und Lesetage sind mit drin.</p></div>
  <div><p class="ghead">Quellen</p><div class="group"><div class="row"><span class="grow smeta" style="font-size:14px">Arabischer Text und Lautschrift: Tanzil / quran-api. Türkisch und Erklärungen: Diyanet Kur'an-ı Kerim Meali. Deutsch: Max Henning. Mazedonisch (lateinisch): Hasan Gilo. Seitenzahlen und Cüz: Diyanet-Mushaf. Rezitation: islamic.network / everyayah.com. Arabisch in türkischer Schreibweise: Diyanet-Mushaf (alperenugus/Kuran, CC BY 4.0). Schriften: Shaikh Hamdullah Mushaf (Diyanet) und KFGQPC Uthmanic Hafs (King Fahd Complex) nur aus deiner Inhaltsdatei, Amiri und Scheherazade (SIL, OFL).</span></div></div></div>
- <p class="gfoot" style="text-align:center">App-Version 9</p></main></div>${tabs()}`;
+ <p class="gfoot" style="text-align:center">App-Version 10</p></main></div>${tabs()}`;
  $("#dm").onclick=()=>setDay(-1);$("#dp").onclick=()=>setDay(1);
  document.querySelectorAll("[data-lay]").forEach(c=>c.onchange=()=>{S.layers[c.dataset.lay]=c.checked?1:0;save()});
  document.querySelectorAll("#fs [data-v]").forEach(b=>b.onclick=()=>{S.font=b.dataset.v;save();renderSet()});
