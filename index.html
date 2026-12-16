@@ -145,6 +145,17 @@ input[type=time]{background:var(--card2);border:0;border-radius:8px;padding:6px 
 .ibtn{border:0;background:var(--card2);color:var(--accent);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
 .ibtn svg{width:20px;height:20px}.ibtn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .ibtn.on{color:var(--gold)}
+.mushaf{text-align:justify;line-height:2.25}
+.av{border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.av.pl{background:var(--accent-2)}.av.mk .end{color:var(--accent)}
+.pv.pl{box-shadow:0 0 0 2px var(--accent) inset}
+.vref{font-size:13px;font-weight:700;color:var(--gold);letter-spacing:.04em;padding-left:6px}
+.pv .lat,.pv .txt{margin-top:10px}.pv .lat{font-size:var(--tx-size)}
+.tg{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--mute);margin-right:6px;font-style:normal}
+.pbar{display:flex;gap:8px;align-items:center}.pbar .seg{flex:1}
+.pbtn{border:0;background:var(--accent-2);color:var(--accent);border-radius:9px;padding:7px 12px;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center;white-space:nowrap}.pbtn svg{width:16px;height:16px}
+.rvh{font-size:20px;margin:6px 2px 0}
+.pj{display:flex;gap:8px;align-items:center}.pj input{width:84px;background:var(--card2);border:0;border-radius:8px;padding:8px 10px;font:inherit;color:inherit}
 .bism-head{text-align:center;padding:14px 10px 10px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
 .bism-head .sn{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600}
 .bism-head .ornament{height:2px;margin:8px auto;width:60%;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
@@ -182,14 +193,14 @@ input[type=time]{background:var(--card2);border:0;border-radius:8px;padding:6px 
 "use strict";
 const KEY="vfv.state.v1";
 const FONTS={hamd:{css:'"QHamd",serif',name:"Türkisch",desc:"Shaikh Hamdullah Mushaf (Diyanet), türkische Schreibweise",tr:1},hafs:{css:'"QHafs",serif',name:"Medina",desc:"KFGQPC Uthmanic Hafs, Medina-Schreibweise"},amiri:{css:'"QAmiri",serif',name:"Klassisch",desc:"Amiri Quran, Medina-Schreibweise"},sch:{css:'"QSch",serif',name:"Schlicht",desc:"Scheherazade New, Medina-Schreibweise"}};
-const DEF={pos:0,perDay:5,streak:0,lastDate:"",today:"",n:0,layers:{ar:1,lat:1,tr:1,de:1,mk:1},review:0,noteLang:"de",font:"hamd",fontMig:1,arSize:30,txSize:17,theme:"system",time:"07:30",tab:"read",installHint:1,days:{},marks:{},reciter:"alafasy",focus:0,lastBackup:0,goalDate:"",listMode:"suren",sq:"",sLang:"de"};
+const DEF={pos:0,perDay:5,streak:0,lastDate:"",today:"",n:0,layers:{ar:1,lat:1,tr:1,de:1,mk:1},review:0,noteLang:"de",font:"hamd",fontMig:1,arSize:30,txSize:17,theme:"system",time:"07:30",tab:"read",installHint:1,days:{},marks:{},reciter:"alafasy",focus:0,lastBackup:0,goalDate:"",listMode:"suren",sq:"",sLang:"de",mode:"vers",perPage:1,pgView:"mushaf",np:0,pg:{}};
 let S=load(),D=null,M=null,view=S.tab||"read",anim=false,query="",reveal=0,audio=null,playing=-1;
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dk=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=()=>dk(new Date());
 const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j)return{...DEF,...j,layers:{...DEF.layers,...(j.layers||{})},days:j.days||{},marks:j.marks||{}}}catch(e){}return{...DEF,layers:{...DEF.layers},days:{},marks:{}}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j)return{...DEF,...j,layers:{...DEF.layers,...(j.layers||{})},days:j.days||{},marks:j.marks||{},pg:j.pg||{}}}catch(e){}return{...DEF,layers:{...DEF.layers},days:{},marks:{},pg:{}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function hasHamd(){return !!(D&&D.fonts&&D.fonts.hamd&&D.v[0][4])}
 function hasFont(k){return k==="amiri"||k==="sch"||!!(D&&D.fonts&&D.fonts[k]&&(k!=="hamd"||D.v[0][4]))}
@@ -206,15 +217,28 @@ function valid(d){return d&&d.app==="versfuervers"&&Array.isArray(d.s)&&d.s.leng
 /* ---------- helpers ---------- */
 function loc(pos){let c=pos;for(const s of D.s){if(c<s[4])return{s,v:c+1};c-=s[4]}return null}
 function offset(n,v){let o=0;for(const s of D.s){if(s[0]===n)return o+v-1;o+=s[4]}return 0}
-function rollDay(){const t=today();if(S.today!==t){S.today=t;S.n=0}}
-function daysLeft(){const left=D.v.length-S.pos;return Math.ceil(left/Math.max(1,S.perDay))}
+function rollDay(){const t=today();if(S.today!==t){S.today=t;S.n=0;S.np=0}}
+function pgMode(){return S.mode==="seite"&&!!M}
+function pk(p){return p<7?0:M[p][0]}
+function pgEnd(p){const n=pk(p);while(p<6236&&pk(p)===n)p++;return p}
+function pgStart(p){const n=pk(p);while(p>0&&pk(p-1)===n)p--;return p}
+function daysLeft(){if(pgMode()){const left=S.pos>=6236?0:605-M[S.pos][0];return Math.ceil(left/Math.max(1,S.perPage))}const left=D.v.length-S.pos;return Math.ceil(left/Math.max(1,S.perDay))}
 function dur(days){if(days<=0)return"fertig";if(days<45)return days+" Tage";const m=Math.round(days/30.44);if(m<24)return"ca. "+m+" Monate";const y=Math.floor(m/12),r=m%12;return"ca. "+y+" Jahre"+(r?" "+r+" Monate":"")}
 /* ---------- actions ---------- */
-function done(){if(S.pos>=D.v.length)return;rollDay();const t=today(),y=new Date();y.setDate(y.getDate()-1);
+function done(){if(pgMode())return donePage();if(S.pos>=D.v.length)return;rollDay();const t=today(),y=new Date();y.setDate(y.getDate()-1);
  if(S.lastDate!==t){S.streak=S.lastDate===dk(y)?S.streak+1:1;S.lastDate=t}
  S.days[t]=(S.days[t]||0)+1;stopAudio();reveal=0;const sn=loc(S.pos).s[0];S.pos++;S.n++;if(S.pos>=D.v.length||loc(S.pos).s[0]!==sn)S.review=sn;
  if(S.n===S.perDay)toast("Tagesziel erreicht");anim=true;save();render();scrollTo(0,0)}
-function back(){if(S.pos<=0)return;stopAudio();reveal=0;S.review=0;S.pos--;if(S.today===today()&&S.n>0){S.n--;const t=today();if(S.days[t])S.days[t]--}anim=true;save();render();scrollTo(0,0)}
+function back(){if(pgMode())return backPage();if(S.pos<=0)return;stopAudio();reveal=0;S.review=0;S.pos--;if(S.today===today()&&S.n>0){S.n--;const t=today();if(S.days[t])S.days[t]--}anim=true;save();render();scrollTo(0,0)}
+function donePage(){if(S.pos>=6236)return;rollDay();const t=today(),y=new Date();y.setDate(y.getDate()-1);
+ if(S.lastDate!==t){S.streak=S.lastDate===dk(y)?S.streak+1:1;S.lastDate=t}
+ const from=S.pos,to=pgEnd(from),k=to-from;S.days[t]=(S.days[t]||0)+k;S.pg[t]=(S.pg[t]||0)+1;S.n+=k;S.np=(S.np||0)+1;stopAudio();S.pos=to;
+ let o=0;const ends=[];for(const s of D.s){o+=s[4];if(o-1>=from&&o-1<to&&D.g.some(g=>g[0]===s[0]&&g[4].length))ends.push(s[0])}
+ if(ends.length)S.review=ends;
+ if(S.np===S.perPage)toast("Tagesziel erreicht");anim=true;save();render();scrollTo(0,0)}
+function backPage(){if(S.pos<=0)return;stopAudio();S.review=0;const atStart=S.pos>=6236||S.pos===pgStart(S.pos),tgt=pgStart(S.pos-1),t=today();
+ if(atStart&&S.today===t&&S.np>0){const k=S.pos-tgt;S.np--;S.n=Math.max(0,S.n-k);if(S.days[t])S.days[t]=Math.max(0,S.days[t]-k);if(S.pg[t])S.pg[t]--}
+ S.pos=tgt;anim=true;save();render();scrollTo(0,0)}
 function go(tab){view=tab;S.tab=tab;save();render();scrollTo(0,0)}
 /* ---------- icons ---------- */
 const IC={read:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5v13"/></svg>',
@@ -250,11 +274,59 @@ async function importFile(e){const f=e.target.files&&e.target.files[0];if(!f)ret
  try{const d=JSON.parse(await f.text());if(!valid(d))throw new Error("bad");await dbSet("content",d);D=d;await loadFonts();if(hasHamd()&&S.fontMig!==2){S.font="hamd";S.fontMig=2}S.tab="read";view="read";save();render();toast("Inhalte geladen")}
  catch(x){if(D){toast("Diese Datei passt nicht. Wähle „koran-daten.json“.")}else welcome("Diese Datei passt nicht. Bitte wähle „koran-daten.json“ aus dem Chat.")}}
 function render(){applyLook();rollDay();if(!D)return welcome();
- if(view==="read")S.review?renderReview():renderRead();else if(view==="list")renderList();else if(view==="find")renderSearch();else if(view==="prog")renderProg();else renderSet();
+ if(view==="read")S.review?renderReview():pgMode()?renderPage():renderRead();else if(view==="list")renderList();else if(view==="find")renderSearch();else if(view==="prog")renderProg();else renderSet();
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab))}
 function installHint(){if(!S.installHint||navigator.standalone||matchMedia("(display-mode: standalone)").matches)return"";
  return `<div class="banner" id="ih">Tipp: In Safari auf „Teilen“ und „Zum Home-Bildschirm“ tippen. Dann startet „Vers für Vers“ wie eine App. <button class="link" id="ihx">Ausblenden</button></div>`}
-function metaLine(pos){if(!M)return"";const m=M[pos];return `<div class="meta"><span>Seite ${m[0]}</span><span>·</span><span>Cüz ${m[1]}</span>${m[2]?`<span>·</span><span class="sj">Secde-Vers</span>`:""}</div>`}
+function metaLine(pos){if(!M)return"";const m=M[pos];return `<div class="meta"><span>${pos<7?"Eröffnungsseite":"Seite "+m[0]}</span><span>·</span><span>Cüz ${m[1]}</span>${m[2]?`<span>·</span><span class="sj">Secde-Vers</span>`:""}</div>`}
+function suraHead(s){return `<div class="bism-head"><div class="sn">Sure ${s[0]} · ${esc(s[2])} · ${s[4]} Verse</div><div class="ornament"></div>${s[0]!==1&&s[0]!==9?`<p class="ar" lang="ar">${esc(arText(D.v[0]))}</p>`:""}</div>`}
+function trHtml(g){return `${esc(g[3]).replace(/\[(\d+)\]/g,"<sup>$1</sup>")}${g[1]!==g[2]?`<span class="grp" style="display:block">Gemeinsam übersetzt: Verse ${g[1]} bis ${g[2]}</span>`:""}`}
+function latHtml(v){return esc(v[1]).replace(/\(([^)]*)\)/g,"<em>($1)</em>")}
+function renderPage(){const pct=S.pos/6236*100,np=S.today===today()?(S.np||0):0,goal=np>=S.perPage,lay=S.layers;
+ let top,body="",end=6236;
+ if(S.pos>=6236){top=`<div class="sname"><h1>Hatim abgeschlossen</h1></div>`;body=`<div class="card"><p class="txt">Du hast alle 604 Seiten gelesen. Möge Allah es annehmen.</p></div>`}
+ else{end=pgEnd(S.pos);const pg=pk(S.pos),st=pgStart(S.pos),A=loc(S.pos),B=loc(end-1),names=[...new Set(Array.from({length:end-S.pos},(_,i)=>loc(S.pos+i).s[1]))].join(", ");
+  top=`<div class="sname"><h1>${pg?`Seite ${pg} <span class="tr">von 604</span>`:"Eröffnungsseite"}</h1><span class="vpos">${A.s[0]}:${A.v} – ${B.s[0]}:${B.v}</span></div><div class="meta"><span>${esc(names)}</span><span>·</span><span>Cüz ${M[S.pos][1]}</span>${st<S.pos?`<span>·</span><span>Rest der Seite</span>`:""}</div>`;
+  const cont=playing>=0&&contEnd>0,mv=S.pgView!=="list";
+  body+=`<div class="pbar"><div class="seg" role="group" id="pv"><button data-v="mushaf" aria-pressed="${mv}">Mushaf</button><button data-v="list" aria-pressed="${!mv}">Übersetzung</button></div><button class="pbtn" id="pplay" aria-pressed="${cont}">${cont?IC.pause+"Stopp":IC.play+"Anhören"}</button></div>`;
+  if(mv){let para=[];const flush=()=>{if(para.length){body+=`<section class="card"><p class="ar mushaf" lang="ar">${para.join(" ")}</p></section>`;para=[]}};
+   for(let p=S.pos;p<end;p++){const L=loc(p);if(L.v===1){flush();body+=suraHead(L.s)}
+    para.push(`<span class="av${playing===p?" pl":""}${S.marks[p]?" mk":""}" data-av="${p}">${esc(arText(D.v[p]))}${M[p][2]?" ۩":""} <span class="end">﴿${AR(L.v)}﴾</span></span>`)}
+   flush();body+=`<p class="gfoot">Tippe auf einen Vers, um Lautschrift und Übersetzung zu sehen.</p>`}
+  else{const seen=new Set();
+   for(let p=S.pos;p<end;p++){const L=loc(p),v=D.v[p],g=D.g[v[3]],mk=S.marks[p];if(L.v===1)body+=suraHead(L.s);
+    let c=`<div class="cardtop"><span class="vref">${L.s[0]}:${L.v}${M[p][2]?" · Secde":""}</span><span style="display:flex;gap:8px"><button class="ibtn" data-pp="${p}" aria-label="Vers abspielen" aria-pressed="${playing===p}">${playing===p?IC.pause:IC.play}</button><button class="ibtn${mk&&mk.note?" on":""}" data-nt="${p}" aria-label="Notiz">${IC.note}</button><button class="ibtn${mk?" on":""}" data-bm="${p}" aria-label="Lesezeichen">${mk?IC.marked:IC.mark}</button></span></div>`;
+    if(lay.ar)c+=`<p class="ar" lang="ar">${esc(arText(v))} <span class="end">﴿${AR(L.v)}﴾</span></p>`;
+    if(mk&&mk.note)c+=`<p class="txt"><i class="tg">NOTIZ</i>${esc(mk.note)}</p>`;
+    if(lay.lat)c+=`<p class="lat">${latHtml(v)}</p>`;
+    if(lay.tr&&!seen.has(v[3])){seen.add(v[3]);c+=`<p class="txt" lang="tr"><i class="tg">TR</i>${trHtml(g)}</p>`}
+    if(lay.de)c+=`<p class="txt" lang="de"><i class="tg">DE</i>${esc(v[2])}</p>`;
+    if(lay.mk&&v[5])c+=`<p class="txt" lang="mk"><i class="tg">MK</i>${esc(v[5])}</p>`;
+    body+=`<section class="card pv${playing===p?" pl":""}">${c}</section>`}}
+  body=`<div class="verse${anim?" in":""}">${body}</div>`}
+ anim=false;
+ app.innerHTML=`<div class="screen"><header class="top"><div class="top-in"><div class="hrow">${archSvg(pct)}<div class="sname" style="display:block">${top}</div></div>
+  <div class="chips"><span class="chip${goal?" ok":""}">Heute <b>${np}/${S.perPage}</b> ${S.perPage===1?"Seite":"Seiten"}</span><span class="chip"><b>${curStreak()}</b> ${curStreak()===1?"Tag":"Tage"} in Folge</span><span class="chip"><b>${pct.toFixed(1).replace(".",",")} %</b></span></div>
+ </div></header><main class="wrap" id="rd">${installHint()}${backupDue()?`<div class="banner">Deine letzte Sicherung ist über eine Woche her. <button class="link" id="bk">Jetzt sichern</button></div>`:""}${goal&&S.pos<6236?`<div class="banner">Tagesziel erreicht. Du kannst weiterlesen oder morgen fortfahren.</div>`:""}${body}</main></div>
+ <div class="act"><div class="act-in"><button class="btn sec icon" id="back" aria-label="Eine Seite zurück" ${S.pos?"":"disabled"}>‹</button><button class="btn primary" id="done" ${S.pos<6236?"":"disabled"}>Seite gelesen</button></div></div>${tabs()}`;
+ $("#done").onclick=done;$("#back").onclick=back;
+ const ix=$("#ihx");if(ix)ix.onclick=()=>{S.installHint=0;save();render()};
+ const bk=$("#bk");if(bk)bk.onclick=exportProg;
+ document.querySelectorAll("#pv [data-v]").forEach(b=>b.onclick=()=>{S.pgView=b.dataset.v;save();render()});
+ const pp=$("#pplay");if(pp)pp.onclick=()=>{if(playing>=0&&contEnd>0){stopAudio();render()}else toggleAudio(S.pos,end)};
+ document.querySelectorAll("[data-av]").forEach(e=>e.onclick=()=>verseSheet(+e.dataset.av));
+ document.querySelectorAll("[data-pp]").forEach(b=>b.onclick=()=>toggleAudio(+b.dataset.pp));
+ document.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>noteSheet(+b.dataset.nt));
+ document.querySelectorAll("[data-bm]").forEach(b=>b.onclick=()=>toggleMark(+b.dataset.bm));
+ swipe($("#rd"))}
+function toggleMark(p){if(S.marks[p])delete S.marks[p];else S.marks[p]={t:Date.now(),note:""};save();render();toast(S.marks[p]?"Lesezeichen gesetzt":"Lesezeichen entfernt")}
+function verseSheet(p){const L=loc(p),v=D.v[p],g=D.g[v[3]],lay=S.layers,mk=S.marks[p],el=document.createElement("div");el.className="sheet";
+ el.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true" style="max-height:85vh;overflow:auto"><div class="cardtop"><h3 style="margin:0">${L.s[0]}:${L.v} · ${esc(L.s[1])}</h3><span style="display:flex;gap:8px"><button class="ibtn" id="vsp" aria-label="Vers abspielen">${IC.play}</button><button class="ibtn${mk?" on":""}" id="vsb" aria-label="Lesezeichen">${mk?IC.marked:IC.mark}</button></span></div>
+ <p class="ar" lang="ar">${esc(arText(v))} <span class="end">﴿${AR(L.v)}﴾</span></p>
+ ${lay.lat?`<p class="lat">${latHtml(v)}</p>`:""}${lay.tr?`<p class="txt" lang="tr" style="margin-top:10px"><i class="tg">TR</i>${trHtml(g)}</p>`:""}${lay.de?`<p class="txt" lang="de" style="margin-top:10px"><i class="tg">DE</i>${esc(v[2])}</p>`:""}${lay.mk&&v[5]?`<p class="txt" lang="mk" style="margin-top:10px"><i class="tg">MK</i>${esc(v[5])}</p>`:""}
+ <button class="btn sec" id="vsn" style="margin-top:12px">Notiz</button><button class="btn primary" id="vsx">Schließen</button></div>`;
+ document.body.appendChild(el);const close=()=>el.remove();$("#vsx").onclick=close;el.onclick=e=>{if(e.target===el)close()};
+ $("#vsp").onclick=()=>{close();toggleAudio(p)};$("#vsb").onclick=()=>{close();toggleMark(p)};$("#vsn").onclick=()=>{close();noteSheet(p)}}
 function curStreak(){const y=new Date();y.setDate(y.getDate()-1);return S.lastDate===today()||S.lastDate===dk(y)?S.streak:0}
 function backupDue(){return S.pos>20&&Date.now()-(S.lastBackup||0)>7*864e5}
 function renderRead(){const L=S.pos<D.v.length?loc(S.pos):null,pct=S.pos/D.v.length*100,nT=S.today===today()?S.n:0;
@@ -263,7 +335,7 @@ function renderRead(){const L=S.pos<D.v.length?loc(S.pos):null,pct=S.pos/D.v.len
  else{const v=D.v[S.pos],g=D.g[v[3]],s=L.s,mk=S.marks[S.pos];
   top=`<div class="sname"><h1>${s[0]}. ${esc(s[1])} <span class="tr">${esc(s[2])}</span></h1><span class="vpos">Vers ${L.v} / ${s[4]}</span></div>${metaLine(S.pos)}`;
   const lay=S.layers,parts=[];
-  if(L.v===1)parts.push(`<div class="bism-head"><div class="sn">Sure ${s[0]} · ${esc(s[2])} · ${s[4]} Verse</div><div class="ornament"></div>${s[0]!==1&&s[0]!==9?`<p class="ar" lang="ar">${esc(arText(D.v[0]))}</p>`:""}</div>`);
+  if(L.v===1)parts.push(suraHead(s));
   const tools=`<div class="cardtop"><button class="ibtn" id="play" aria-label="${playing===S.pos?"Rezitation anhalten":"Rezitation abspielen"}" aria-pressed="${playing===S.pos}">${playing===S.pos?IC.pause:IC.play}</button><span style="display:flex;gap:8px"><button class="ibtn${mk&&mk.note?" on":""}" id="nt" aria-label="Notiz">${IC.note}</button><button class="ibtn${mk?" on":""}" id="bm" aria-label="${mk?"Lesezeichen entfernen":"Lesezeichen setzen"}">${mk?IC.marked:IC.mark}</button></span></div>`;
   if(lay.ar)parts.push(`<section class="card" aria-label="Arabisch">${tools}<p class="ar" lang="ar">${esc(arText(v))} <span class="end">﴿${AR(L.v)}﴾</span></p></section>`);
   else parts.push(`<section class="card">${tools}</section>`);
@@ -295,48 +367,51 @@ function swipe(el){if(!el)return;let x0=null,y0=0,t0=0;
  el.addEventListener("touchend",e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
   if(Math.abs(dx)>70&&Math.abs(dy)<45&&Date.now()-t0<600){if(dx<0){if(S.review){S.review=0;anim=true;save();render();scrollTo(0,0)}else done()}else back()}},{passive:true})}
 /* ---------- audio ---------- */
+let contEnd=-1;
 const RECITERS={alafasy:["Mishary Alafasy","ar.alafasy","Alafasy_128kbps"],husary:["Mahmoud Al-Husary","ar.husary","Husary_128kbps"],abdulbasit:["Abdul Basit (Murattal)","ar.abdulbasitmurattal","Abdul_Basit_Murattal_192kbps"],minshawi:["Al-Minshawi (Murattal)","ar.minshawi","Minshawy_Murattal_128kbps"]};
-function stopAudio(){if(audio){audio.pause();audio=null}playing=-1}
-function toggleAudio(pos){if(playing===pos){stopAudio();render();return}stopAudio();
+function stopAudio(){if(audio){audio.pause();audio=null}playing=-1;contEnd=-1}
+function toggleAudio(pos,ce){if(playing===pos&&!ce){stopAudio();render();return}stopAudio();if(ce)contEnd=ce;
  const r=RECITERS[S.reciter]||RECITERS.alafasy,L=loc(pos),p3=n=>String(n).padStart(3,"0");
  const urls=[`https://cdn.islamic.network/quran/audio/128/${r[1]}/${pos+1}.mp3`,`https://everyayah.com/data/${r[2]}/${p3(L.s[0])}${p3(L.v)}.mp3`];
  let i=0;const a=new Audio();audio=a;playing=pos;
  const tryNext=()=>{if(audio!==a)return;if(i>=urls.length){stopAudio();render();toast("Rezitation konnte nicht geladen werden. Bist du online?");return}a.src=urls[i++];a.play().catch(()=>{})};
- a.onerror=tryNext;a.onended=()=>{if(audio===a){playing=-1;audio=null;render()}};tryNext();render()}
+ a.onerror=tryNext;a.onended=()=>{if(audio===a){const c=contEnd;playing=-1;audio=null;if(c>pos+1){toggleAudio(pos+1,c);const e=document.querySelector(`[data-av="${pos+1}"]`)||document.querySelector(`[data-pp="${pos+1}"]`);if(e)e.scrollIntoView({block:"center",behavior:"smooth"})}else{contEnd=-1;render()}}};tryNext();render()}
 function noteSheet(pos){const L=loc(pos),mk=S.marks[pos]||{},el=document.createElement("div");el.className="sheet";
  el.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="nh"><h3 id="nh">Notiz zu ${L.s[0]}:${L.v}</h3><textarea class="notebox" id="nb" placeholder="Was dir zu diesem Vers einfällt">${esc(mk.note||"")}</textarea><button class="btn primary" id="ny">Speichern</button><button class="btn sec" id="nn">Abbrechen</button></div>`;
  document.body.appendChild(el);$("#nb").focus();
  $("#nn").onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()};
  $("#ny").onclick=()=>{const t=$("#nb").value.trim();if(t)S.marks[pos]={t:mk.t||Date.now(),note:t};else if(S.marks[pos])S.marks[pos].note="";save();el.remove();render()}}
-function renderReview(){const sn=S.review,s=D.s[sn-1],gs=D.g.filter(g=>g[0]===sn&&g[4].length),de=S.noteLang==="de";
- const items=gs.length?gs.map(g=>`<section class="card"><p class="lbl">${g[1]===g[2]?"Vers "+g[1]:"Verse "+g[1]+" bis "+g[2]}</p>${g[4].map(n=>`<div class="note"><span class="n">${n[0]}</span><p lang="${de&&n[2]?"de":"tr"}">${esc(de&&n[2]?n[2]:n[1])}</p></div>`).join("")}</section>`).join(""):`<div class="card"><p class="txt">Zu dieser Sure gibt es keine Erklärungen.</p></div>`;
- app.innerHTML=`<div class="screen"><header class="top"><div class="top-in"><div class="sname"><h1>Erklärungen</h1><span class="vpos">${s[0]}. ${esc(s[1])}</span></div></div></header>
- <main class="wrap"><div class="banner">Sure ${s[0]} ist abgeschlossen. Hier sind die Erklärungen zu ihren Versen. Die Nummern gehören zu den Hochzahlen im türkischen Text.</div>
+function renderReview(){const list=Array.isArray(S.review)?S.review:[S.review],sn=list[list.length-1],s=D.s[sn-1],de=S.noteLang==="de";
+ const block=n=>{const gs=D.g.filter(g=>g[0]===n&&g[4].length);return (list.length>1?`<h2 class="rvh">${n}. ${esc(D.s[n-1][1])}</h2>`:"")+(gs.length?gs.map(g=>`<section class="card"><p class="lbl">${g[1]===g[2]?"Vers "+g[1]:"Verse "+g[1]+" bis "+g[2]}</p>${g[4].map(n=>`<div class="note"><span class="n">${n[0]}</span><p lang="${de&&n[2]?"de":"tr"}">${esc(de&&n[2]?n[2]:n[1])}</p></div>`).join("")}</section>`).join(""):`<div class="card"><p class="txt">Zu dieser Sure gibt es keine Erklärungen.</p></div>`)},items=list.map(block).join(""),anyN=list.some(n=>D.g.some(g=>g[0]===n&&g[4].length));
+ app.innerHTML=`<div class="screen"><header class="top"><div class="top-in"><div class="sname"><h1>Erklärungen</h1><span class="vpos">${list.map(n=>n+". "+esc(D.s[n-1][1])).join(", ")}</span></div></div></header>
+ <main class="wrap"><div class="banner">${list.length>1?"Die Suren "+list.join(", ")+" sind abgeschlossen.":"Sure "+s[0]+" ist abgeschlossen."} Hier sind die Erklärungen zu ihren Versen. Die Nummern gehören zu den Hochzahlen im türkischen Text.</div>
  <div class="seg" role="group" aria-label="Sprache der Erklärungen"><button data-l="de" aria-pressed="${de}">Deutsch</button><button data-l="tr" aria-pressed="${!de}">Türkçe</button></div>
- ${items}${de&&gs.length?`<p class="gfoot">Die deutschen Erklärungen sind aus dem Türkischen übersetzt.</p>`:""}</main></div>
- <div class="act"><div class="act-in"><button class="btn sec icon" id="back" aria-label="Zurück zum letzten Vers">‹</button><button class="btn primary" id="next">${sn>=114?"Fertig":"Weiter zu Sure "+(sn+1)}</button></div></div>${tabs()}`;
+ ${items}${de&&anyN?`<p class="gfoot">Die deutschen Erklärungen sind aus dem Türkischen übersetzt.</p>`:""}</main></div>
+ <div class="act"><div class="act-in"><button class="btn sec icon" id="back" aria-label="Zurück">‹</button><button class="btn primary" id="next">${S.pos>=6236?"Fertig":pgMode()?"Weiter zu Seite "+pk(S.pos):"Weiter zu Sure "+(sn+1)}</button></div></div>${tabs()}`;
  $("#back").onclick=back;$("#next").onclick=()=>{S.review=0;anim=true;save();render();scrollTo(0,0)};
  document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.noteLang=b.dataset.l;save();renderReview();document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab))})}
 function renderList(){const cur=S.pos<D.v.length?loc(S.pos).s[0]:115;let o=0;
- const q=query.trim().toLowerCase(),bm=S.listMode==="marks";
+ const q=query.trim().toLowerCase(),bm=S.listMode==="marks",jz=S.listMode==="juz"&&!!M;
  let inner;
- if(bm){const ks=Object.keys(S.marks).map(Number).sort((x,y)=>x-y);
+ if(jz){const cj=S.pos<6236?M[S.pos][1]:31;inner=`<div class="row pj"><span class="grow">Zu Seite springen</span><input id="pjn" type="number" inputmode="numeric" min="1" max="604" placeholder="1–604"><button class="pbtn" id="pjb">Los</button></div>`+Array.from({length:30},(_,i)=>{const j=i+1,p=firstPos(x=>M[x][1]>=j),L=loc(p),st=j<cj?"done":j===cj?"cur":"";return `<button class="row" data-p="${p}"><span class="num ${st}">${st==="done"?"✓":j}</span><span class="grow"><span class="sline">Cüz ${j}</span><br><span class="smeta">ab ${esc(L.s[1])} ${L.s[0]}:${L.v} · Seite ${M[p][0]}</span></span></button>`}).join("")}
+ else if(bm){const ks=Object.keys(S.marks).map(Number).sort((x,y)=>x-y);
   inner=ks.length?ks.map(p=>{const L=loc(p),m=S.marks[p];return `<button class="hit" data-p="${p}"><span class="ref">${L.s[0]}. ${esc(L.s[1])}, Vers ${L.v}${M?` · Seite ${M[p][0]}`:""}</span><p>${esc(m.note||D.v[p][2]).slice(0,140)}${(m.note||D.v[p][2]).length>140?"…":""}</p></button>`}).join(""):`<p class="row">Noch keine Lesezeichen. Tippe beim Lesen auf das Lesezeichen-Symbol.</p>`}
  else inner=D.s.map(s=>{const start=o;o+=s[4];const st=s[0]<cur?"done":s[0]===cur?"cur":"";
   if(q&&!(String(s[0])===q||s[1].toLowerCase().includes(q)||s[2].toLowerCase().includes(q)))return"";
   const sub=st==="cur"?`gerade bei Vers ${S.pos-start+1} von ${s[4]}`:`${s[4]} Verse${M?" · Seite "+M[start][0]:""} · ${esc(s[3].split(" ")[0])}`;
   return `<button class="row" data-s="${s[0]}"><span class="num ${st}">${st==="done"?"✓":s[0]}</span><span class="grow"><span class="sline">${esc(s[1])}</span><br><span class="smeta">${esc(s[2])} · ${sub}</span></span></button>`}).join("")||`<p class="row">Keine Sure gefunden.</p>`;
- app.innerHTML=`<div class="screen"><main class="wrap"><h1 class="ttl">${bm?"Lesezeichen":"Suren"}</h1>
- <div class="seg" role="group" id="lm"><button data-v="suren" aria-pressed="${!bm}">Suren</button><button data-v="marks" aria-pressed="${bm}">Lesezeichen (${Object.keys(S.marks).length})</button></div>
- ${bm?"":`<input class="search" id="q" type="search" placeholder="Sure suchen (Name oder Nummer)" value="${esc(query)}" autocomplete="off">`}
+ app.innerHTML=`<div class="screen"><main class="wrap"><h1 class="ttl">${bm?"Lesezeichen":jz?"Cüz und Seiten":"Suren"}</h1>
+ <div class="seg" role="group" id="lm"><button data-v="suren" aria-pressed="${!bm&&!jz}">Suren</button>${M?`<button data-v="juz" aria-pressed="${jz}">Cüz</button>`:""}<button data-v="marks" aria-pressed="${bm}">Lesezeichen (${Object.keys(S.marks).length})</button></div>
+ ${bm||jz?"":`<input class="search" id="q" type="search" placeholder="Sure suchen (Name oder Nummer)" value="${esc(query)}" autocomplete="off">`}
  <div class="group" id="sl">${inner}</div></main></div>${tabs()}`;
  document.querySelectorAll("#lm [data-v]").forEach(b=>b.onclick=()=>{S.listMode=b.dataset.v;save();renderList()});
  const qi=$("#q");if(qi)qi.oninput=()=>{query=qi.value;const p=qi.selectionStart;renderList();const n=$("#q");n.focus();n.setSelectionRange(p,p)};
  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>jumpSheet(+b.dataset.s));
  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>jumpPos(+b.dataset.p));
+ const pjb=$("#pjb");if(pjb)pjb.onclick=()=>{const n=+$("#pjn").value;if(n>=1&&n<=604)jumpPos(firstPos(x=>pk(x)>=n));else toast("Bitte eine Seite von 1 bis 604 eingeben.")};
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab))}
 function jumpPos(p){const L=loc(p),el=document.createElement("div");el.className="sheet";
- el.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true"><h3>Zu ${L.s[0]}:${L.v} springen?</h3><p>${esc(L.s[1])}, Vers ${L.v}. Dein Lesefortschritt wird auf diese Stelle gesetzt.</p><button class="btn primary" id="jy">Springen</button><button class="btn sec" id="jn">Abbrechen</button></div>`;
+ el.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true"><h3>Zu ${L.s[0]}:${L.v} springen?</h3><p>${esc(L.s[1])}, Vers ${L.v}${M?(p<7?", Eröffnungsseite":", Seite "+M[p][0]):""}. Dein Lesefortschritt wird auf diese Stelle gesetzt.</p><button class="btn primary" id="jy">Springen</button><button class="btn sec" id="jn">Abbrechen</button></div>`;
  document.body.appendChild(el);$("#jn").onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()};
  $("#jy").onclick=()=>{stopAudio();reveal=0;S.pos=p;S.review=0;el.remove();anim=true;go("read")}}
 /* ---------- search ---------- */
@@ -363,10 +438,10 @@ function renderProg(){const pct=S.pos/D.v.length*100,dates=Object.keys(S.days).f
  const t=new Date();t.setHours(12);const start=new Date(t);start.setDate(t.getDate()-((t.getDay()+6)%7)-28);
  let cal=["Mo","Di","Mi","Do","Fr","Sa","So"].map(x=>`<span class="dh">${x}</span>`).join("");
  for(let i=0;i<35;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=dk(d),n=S.days[k]||0,fut=d>t;
-  cal+=`<span class="d ${n>=S.perDay?"l2":n>0?"l1":""} ${k===today()?"t":""}" style="${fut?"opacity:.35":""}" title="${k}: ${n}">${d.getDate()}</span>`}
+  const pm=pgMode(),np2=(S.pg||{})[k]||0;cal+=`<span class="d ${(pm?np2>=S.perPage:n>=S.perDay)?"l2":n>0?"l1":""} ${k===today()?"t":""}" style="${fut?"opacity:.35":""}" title="${k}: ${n}">${d.getDate()}</span>`}
  const j2=M?firstPos(p=>M[p][1]>=2):99999,juzDone=M&&S.pos>0?M[S.pos-1][1]-(S.pos<6236&&M[S.pos][1]===M[S.pos-1][1]?1:0):0;
  const ms=[["Erster Vers gelesen",S.pos>=1],["Al-Fatiha abgeschlossen",S.pos>=7],["100 Verse",S.pos>=100],["Erster Cüz abgeschlossen",S.pos>=j2],["Sure Al-Baqara abgeschlossen",S.pos>=293],["1.000 Verse",S.pos>=1000],["7 Tage in Folge",best>=7],["Die Hälfte des Korans",S.pos>=3118],["30 Tage in Folge",best>=30],["Hatim: alle 6.236 Verse",S.pos>=6236]];
- const goalTxt=S.goalDate?(()=>{const raw=Math.ceil((new Date(S.goalDate+"T12:00")-t)/864e5);if(raw<1)return "Dieses Datum liegt nicht in der Zukunft. Wähle ein späteres.";const days=raw;return `Bis ${new Date(S.goalDate+"T12:00").toLocaleDateString("de-DE")} brauchst du <b>${Math.ceil((6236-S.pos)/days)}</b> Verse pro Tag.`})():"Wähle ein Datum, bis wann du den Koran einmal ganz lesen möchtest.";
+ const goalTxt=S.goalDate?(()=>{const raw=Math.ceil((new Date(S.goalDate+"T12:00")-t)/864e5);if(raw<1)return "Dieses Datum liegt nicht in der Zukunft. Wähle ein späteres.";const days=raw;return pgMode()?`Bis ${new Date(S.goalDate+"T12:00").toLocaleDateString("de-DE")} brauchst du <b>${Math.ceil((S.pos>=6236?0:605-M[S.pos][0])/days)}</b> Seiten pro Tag.`:`Bis ${new Date(S.goalDate+"T12:00").toLocaleDateString("de-DE")} brauchst du <b>${Math.ceil((6236-S.pos)/days)}</b> Verse pro Tag.`})():"Wähle ein Datum, bis wann du den Koran einmal ganz lesen möchtest.";
  app.innerHTML=`<div class="screen"><main class="wrap"><h1 class="ttl">Fortschritt</h1>
  <div class="big-arch">${archSvg(pct,1)}<div class="pc"><b>${pct.toFixed(1).replace(".",",")} %</b><span>${S.pos.toLocaleString("de-DE")} von 6.236</span></div></div>
  <div class="stats"><div class="stat"><b>${curStreak()}</b><span>Tage in Folge</span></div><div class="stat"><b>${best}</b><span>längste Serie</span></div><div class="stat"><b>${M&&S.pos<6236?M[S.pos][0]:604}</b><span>Seite im Koran</span></div>
@@ -377,7 +452,7 @@ function renderProg(){const pct=S.pos/D.v.length*100,dates=Object.keys(S.days).f
  <div><p class="ghead">Meilensteine</p><div class="group">${ms.map(([l,ok])=>`<div class="ms ${ok?"ok":"no"}"><i>${ok?"★":"·"}</i><span>${l}</span></div>`).join("")}</div></div>
  </main></div>${tabs()}`;
  $("#gd").onchange=e=>{S.goalDate=e.target.value;save();renderProg()};
- const ga=$("#ga");if(ga)ga.onclick=()=>{const days=Math.max(1,Math.ceil((new Date(S.goalDate+"T12:00")-t)/864e5));S.perDay=Math.max(1,Math.min(100,Math.ceil((6236-S.pos)/days)));save();toast("Tagesziel: "+S.perDay+" Verse");renderProg()};
+ const ga=$("#ga");if(ga)ga.onclick=()=>{const days=Math.max(1,Math.ceil((new Date(S.goalDate+"T12:00")-t)/864e5));if(pgMode()){S.perPage=Math.max(1,Math.min(40,Math.ceil((S.pos>=6236?0:605-M[S.pos][0])/days)));save();toast("Tagesziel: "+S.perPage+" Seiten");renderProg();return}S.perDay=Math.max(1,Math.min(100,Math.ceil((6236-S.pos)/days)));save();toast("Tagesziel: "+S.perDay+" Verse");renderProg()};
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab))}
 function jumpSheet(n){const s=D.s[n-1],el=document.createElement("div");el.className="sheet";
  el.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="jh"><h3 id="jh">Zu Sure ${n} springen?</h3><p>${esc(s[1])} (${esc(s[2])}). Dein Lesefortschritt wird auf diese Stelle gesetzt.</p>
@@ -390,8 +465,8 @@ function jumpSheet(n){const s=D.s[n-1],el=document.createElement("div");el.class
 function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class="grow">${l}</span><input type="checkbox" class="switch" data-lay="${k}" ${S.layers[k]?"checked":""}></label>`;
  const seg=(id,opts,cur)=>`<div class="seg" role="group" id="${id}">${opts.map(([k,l])=>`<button data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div>`;
  app.innerHTML=`<div class="screen"><main class="wrap"><h1 class="ttl">Mehr</h1>
- <div><p class="ghead">Tagesziel</p><div class="group"><div class="row"><span class="grow">Verse pro Tag</span><span class="step"><button id="dm" aria-label="weniger">−</button><output id="dv">${S.perDay}</output><button id="dp" aria-label="mehr">+</button></span></div>
- <div class="row"><span class="grow">Voraussichtlich fertig</span><span class="val" id="dur">${dur(daysLeft())}</span></div></div></div>
+ <div><p class="ghead">Lesemodus und Tagesziel</p><div class="group">${M?`<div class="row" style="display:block">${seg("md",[["vers","Vers für Vers"],["seite","Seite für Seite"]],S.mode)}</div>`:""}<div class="row"><span class="grow">${pgMode()?"Seiten":"Verse"} pro Tag</span><span class="step"><button id="dm" aria-label="weniger">−</button><output id="dv">${pgMode()?S.perPage:S.perDay}</output><button id="dp" aria-label="mehr">+</button></span></div>
+ <div class="row"><span class="grow">Voraussichtlich fertig</span><span class="val" id="dur">${dur(daysLeft())}</span></div></div>${M?`<p class="gfoot">${pgMode()?"Eine Seite hat im Schnitt etwa 10 Verse. 20 Seiten am Tag sind ein Cüz, damit bist du in 30 Tagen durch. Der Lernmodus gilt nur für Vers für Vers.":"Seite für Seite zeigt jeweils eine ganze Koranseite wie im Mushaf."}</p>`:""}</div>
  <div><p class="ghead">Ebenen</p><div class="group">${L("ar","Arabisch")}${L("lat","Lautschrift")}${L("tr","Türkisch (Diyanet)")}${L("de","Deutsch (Henning)")}${D.v[0][5]?L("mk","Mazedonisch (Hasan Gilo)"):""}</div></div>
  <div><p class="ghead">Lesen</p><div class="group"><label class="row"><span class="grow">Lernmodus<br><span class="smeta">Erst Arabisch lesen, dann Lautschrift und Übersetzung aufdecken</span></span><input type="checkbox" class="switch" id="fo" ${S.focus?"checked":""}></label></div>
  <p class="gfoot">Wischen: nach links zum nächsten Vers, nach rechts zurück.</p></div>
@@ -412,27 +487,28 @@ function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class=
  <button class="row" id="reset"><span class="grow danger">Fortschritt zurücksetzen</span></button></div>
  <p class="gfoot">Beim Sichern öffnet sich das Teilen-Menü. Wähle „In Dateien sichern“ und dort iCloud Drive, dann ist die Sicherung auch in der Cloud. Lesezeichen, Notizen und Lesetage sind mit drin.</p></div>
  <div><p class="ghead">Quellen</p><div class="group"><div class="row"><span class="grow smeta" style="font-size:14px">Arabischer Text und Lautschrift: Tanzil / quran-api. Türkisch und Erklärungen: Diyanet Kur'an-ı Kerim Meali. Deutsch: Max Henning. Mazedonisch (lateinisch): Hasan Gilo. Seitenzahlen und Cüz: Diyanet-Mushaf. Rezitation: islamic.network / everyayah.com. Arabisch in türkischer Schreibweise: Diyanet-Mushaf (alperenugus/Kuran, CC BY 4.0). Schriften: Shaikh Hamdullah Mushaf (Diyanet) und KFGQPC Uthmanic Hafs (King Fahd Complex) nur aus deiner Inhaltsdatei, Amiri und Scheherazade (SIL, OFL).</span></div></div></div>
- <p class="gfoot" style="text-align:center">App-Version 10</p></main></div>${tabs()}`;
+ <p class="gfoot" style="text-align:center">App-Version 11</p></main></div>${tabs()}`;
  $("#dm").onclick=()=>setDay(-1);$("#dp").onclick=()=>setDay(1);
  document.querySelectorAll("[data-lay]").forEach(c=>c.onchange=()=>{S.layers[c.dataset.lay]=c.checked?1:0;save()});
  document.querySelectorAll("#fs [data-v]").forEach(b=>b.onclick=()=>{S.font=b.dataset.v;save();renderSet()});
  document.querySelectorAll("#th [data-v]").forEach(b=>b.onclick=()=>{S.theme=b.dataset.v;save();renderSet()});
+ document.querySelectorAll("#md [data-v]").forEach(b=>b.onclick=()=>{S.mode=b.dataset.v;S.review=0;stopAudio();reveal=0;save();renderSet()});
  $("#as").oninput=e=>{S.arSize=+e.target.value;applyLook();save()};$("#ts").oninput=e=>{S.txSize=+e.target.value;applyLook();save()};
  $("#rt").onchange=e=>{S.time=e.target.value||"07:30";save()};
  $("#fo").onchange=e=>{S.focus=e.target.checked?1:0;reveal=0;save()};
  document.querySelectorAll("[name=rc]").forEach(r=>r.onchange=()=>{S.reciter=r.value;stopAudio();save()});$("#ics").onclick=ics;
  $("#imp").onchange=importFile;$("#exp").onclick=exportProg;$("#rst").onchange=restoreProg;$("#reset").onclick=resetSheet;
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab))}
-function setDay(d){S.perDay=Math.max(1,Math.min(100,S.perDay+d));save();$("#dv").textContent=S.perDay;$("#dur").textContent=dur(daysLeft())}
+function setDay(d){if(pgMode()){S.perPage=Math.max(1,Math.min(40,S.perPage+d));save();$("#dv").textContent=S.perPage;$("#dur").textContent=dur(daysLeft());return}S.perDay=Math.max(1,Math.min(100,S.perDay+d));save();$("#dv").textContent=S.perDay;$("#dur").textContent=dur(daysLeft())}
 function dl(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 function ics(){const[h,m]=S.time.split(":"),d=today().replace(/-/g,"");
- dl("vers-erinnerung.ics",["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Vers fuer Vers//DE","BEGIN:VEVENT","UID:vfv-daily-"+d+"@vers","DTSTAMP:"+d+"T000000Z","DTSTART:"+d+"T"+h+m+"00","DURATION:PT10M","RRULE:FREQ=DAILY","SUMMARY:Vers für Vers","DESCRIPTION:Heute "+S.perDay+" Verse lesen.","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Zeit für deine Verse","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n"),"text/calendar")}
+ dl("vers-erinnerung.ics",["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Vers fuer Vers//DE","BEGIN:VEVENT","UID:vfv-daily-"+d+"@vers","DTSTAMP:"+d+"T000000Z","DTSTART:"+d+"T"+h+m+"00","DURATION:PT10M","RRULE:FREQ=DAILY","SUMMARY:Vers für Vers","DESCRIPTION:Heute "+(pgMode()?S.perPage+(S.perPage===1?" Seite":" Seiten"):S.perDay+" Verse")+" lesen.","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Zeit für deine Verse","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n"),"text/calendar")}
 async function exportProg(){const name="vers-fortschritt-"+today()+".json",txt=JSON.stringify({app:"versfuervers-progress",state:S});
  try{const f=new File([txt],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Vers für Vers Sicherung"});S.lastBackup=Date.now();save();render();toast("Gesichert");return}}catch(e){if(e&&e.name==="AbortError")return}
  dl(name,txt,"application/json");S.lastBackup=Date.now();save();render()}
-async function restoreProg(e){const f=e.target.files&&e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=="versfuervers-progress")throw 0;S={...DEF,...j.state,layers:{...DEF.layers,...j.state.layers},days:j.state.days||{},marks:j.state.marks||{}};save();toast("Fortschritt wiederhergestellt");render()}catch(x){toast("Diese Datei ist keine Fortschritts-Sicherung.")}}
+async function restoreProg(e){const f=e.target.files&&e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=="versfuervers-progress")throw 0;S={...DEF,...j.state,layers:{...DEF.layers,...j.state.layers},days:j.state.days||{},marks:j.state.marks||{},pg:j.state.pg||{}};save();toast("Fortschritt wiederhergestellt");render()}catch(x){toast("Diese Datei ist keine Fortschritts-Sicherung.")}}
 function resetSheet(){const el=document.createElement("div");el.className="sheet";el.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true"><h3>Fortschritt zurücksetzen?</h3><p>Du beginnst wieder bei Sure 1, Vers 1. Serie und Tageszähler werden gelöscht.</p><button class="btn primary" id="ry" style="background:var(--danger)">Zurücksetzen</button><button class="btn sec" id="rn">Abbrechen</button></div>`;document.body.appendChild(el);
- $("#rn").onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()};$("#ry").onclick=()=>{Object.assign(S,{pos:0,streak:0,lastDate:"",n:0,review:0,days:{}});save();el.remove();go("read")}}
+ $("#rn").onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()};$("#ry").onclick=()=>{Object.assign(S,{pos:0,streak:0,lastDate:"",n:0,np:0,review:0,days:{},pg:{}});save();el.remove();go("read")}}
 async function loadFonts(){if(!D||!D.fonts)return;for(const[k,fam]of[["hamd","QHamd"],["hafs","QHafs"]]){if(!D.fonts[k])continue;try{const b=Uint8Array.from(atob(D.fonts[k]),c=>c.charCodeAt(0));const f=new FontFace(fam,b.buffer);await f.load();document.fonts.add(f)}catch(e){}}}
 /* ---------- boot ---------- */
 (async()=>{applyLook();
