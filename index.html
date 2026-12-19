@@ -516,7 +516,7 @@ function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class=
  <button class="row" id="reset"><span class="grow danger">${tt("Fortschritt zurücksetzen","İlerlemeyi sıfırla")}</span></button></div>
  <p class="gfoot">${tt("Beim Sichern öffnet sich das Teilen-Menü. Wähle „In Dateien sichern“ und dort iCloud Drive, dann ist die Sicherung auch in der Cloud. Lesezeichen, Notizen und Lesetage sind mit drin.","Yedeklerken paylaşma menüsü açılır. „Dosyalar’a Kaydet“i ve orada iCloud Drive’ı seç, böylece yedek bulutta da olur. Yer imleri, notlar ve okuma günleri de dahildir.")}</p></div>
  <div><p class="ghead">${tt("Quellen","Kaynaklar")}</p><div class="group"><div class="row"><span class="grow smeta" style="font-size:14px">${tt("Arabischer Text und Lautschrift: Tanzil / quran-api. Türkisch und Erklärungen: Diyanet Kur'an-ı Kerim Meali. Deutsch: Max Henning. Mazedonisch (lateinisch): Hasan Gilo. Seitenzahlen und Cüz: Diyanet-Mushaf. Rezitation: islamic.network / everyayah.com. Arabisch in türkischer Schreibweise: Diyanet-Mushaf (alperenugus/Kuran, CC BY 4.0). Schriften: Shaikh Hamdullah Mushaf (Diyanet) und KFGQPC Uthmanic Hafs (King Fahd Complex) nur aus deiner Inhaltsdatei, Amiri und Scheherazade (SIL, OFL).","Arapça metin ve okunuş: Tanzil / quran-api. Türkçe meal ve açıklamalar: Diyanet Kur'an-ı Kerim Meali. Almanca: Max Henning. Makedonca (Latin harfli): Hasan Gilo. Sayfa ve cüz numaraları: Diyanet Mushafı. Tilavet: islamic.network / everyayah.com. Türk imlasıyla Arapça: Diyanet Mushafı (alperenugus/Kuran, CC BY 4.0). Yazı tipleri: Şeyh Hamdullah Mushafı (Diyanet) ve KFGQPC Uthmanic Hafs (Kral Fahd Kompleksi) yalnızca içerik dosyandan, Amiri ve Scheherazade (SIL, OFL).")}</span></div></div></div>
- <p class="gfoot" style="text-align:center">${tt("App-Version","Uygulama sürümü")} 15</p></main></div>${tabs()}`;
+ <p class="gfoot" style="text-align:center">${tt("App-Version","Uygulama sürümü")} 16</p></main></div>${tabs()}`;
  $("#dm").onclick=()=>setDay(-1);$("#dp").onclick=()=>setDay(1);
  document.querySelectorAll("[data-lay]").forEach(c=>c.onchange=()=>{S.layers[c.dataset.lay]=c.checked?1:0;save()});
  document.querySelectorAll("#fs [data-v]").forEach(b=>b.onclick=()=>{S.font=b.dataset.v;save();renderSet()});
@@ -554,6 +554,7 @@ function shParts(p){const L=loc(p),v=D.v[p],g=D.g[v[3]],o=S.shr,out=[];
  return out}
 function wrap(ctx,text,maxW){const words=text.split(/[ \t\n]+/).filter(Boolean),lines=[];let cur="";
  for(const w of words){const t=cur?cur+" "+w:w;if(ctx.measureText(t).width<=maxW||!cur)cur=t;else{lines.push(cur);cur=w}}if(cur)lines.push(cur);return lines}
+function wrapBal(ctx,text,maxW){const base=wrap(ctx,text,maxW),n=base.length;if(n<2)return base;let lo=maxW*.35,hi=maxW;for(let i=0;i<14;i++){const mid=(lo+hi)/2;if(wrap(ctx,text,mid).length<=n)hi=mid;else lo=mid}const r=wrap(ctx,text,hi);return r.length===n?r:base}
 async function shDraw(p){const [W,H]=SH_FMT[S.shr.fmt]||SH_FMT.story,th=SH_TH[S.shr.th]||SH_TH.creme,o=S.shr,L=loc(p),v=D.v[p];
  const fam=FONTS[curFont()].css;try{await document.fonts.load(`60px ${fam}`,arText(v));await document.fonts.ready}catch(e){}
  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
@@ -575,9 +576,9 @@ async function shDraw(p){const [W,H]=SH_FMT[S.shr.fmt]||SH_FMT.story,th=SH_TH[S.
  const bx=m+70,bw=W-2*bx,yTop=top+ah+150,yBot=fy-70,avail=yBot-yTop,parts=shParts(p),base=S.shr.fmt==="story"?1:S.shr.fmt==="post"?.84:.74;
  const arStr=arText(v)+"\u00A0﴿"+AR(L.v)+"﴾";let lay=null,k=1,over=false;
  const build=k=>{const kt=Math.min(1.25,Math.sqrt(k)),arS=Math.round(80*base*Math.min(k,1.15)),txS=Math.round(42*base*kt),labS=Math.max(18,Math.round(22*base*kt)),items=[];let hgt=0;
-  if(o.ar){x.font=`${arS}px ${fam}`;x.direction="rtl";const ls=wrap(x,arStr,bw);items.push({t:"ar",ls,s:arS,lh:arS*1.85});hgt+=ls.length*arS*1.85}
+  if(o.ar){x.font=`${arS}px ${fam}`;x.direction="rtl";const ls=wrapBal(x,arStr,bw);items.push({t:"ar",ls,s:arS,lh:arS*1.85});hgt+=ls.length*arS*1.85}
   if(o.ar&&parts.length){items.push({t:"orn",h:70});hgt+=70}
-  parts.forEach((q,i)=>{const s=q.k==="lat"?Math.round(txS*.95):txS;x.direction="ltr";x.font=q.k==="lat"?`italic 400 ${s}px ${SERIF}`:`400 ${s}px ${SERIF}`;const ls=wrap(x,q.t,bw);
+  parts.forEach((q,i)=>{const s=q.k==="lat"?Math.round(txS*.95):txS;x.direction="ltr";x.font=q.k==="lat"?`italic 400 ${s}px ${SERIF}`:`400 ${s}px ${SERIF}`;const ls=wrapBal(x,q.t,bw);
    items.push({t:"tx",q,ls,s,lh:s*1.42,labS});hgt+=labS*1.9+ls.length*s*1.42+(i<parts.length-1?s*1.1:0)});
   return {items,hgt,txS}};
  for(k=1.4;k>=.3;k-=.03){lay=build(k);if(lay.hgt<=avail)break}
