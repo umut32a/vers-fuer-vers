@@ -157,8 +157,9 @@ input[type=time]{background:var(--card2);border:0;border-radius:8px;padding:6px 
 .pbar{display:flex;gap:8px;align-items:center}.pbar .seg{flex:1}
 .pbtn{border:0;background:var(--accent-2);color:var(--accent);border-radius:9px;padding:7px 12px;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center;white-space:nowrap}.pbtn svg{width:16px;height:16px}
 .rvh{font-size:20px;margin:6px 2px 0}
-.shp{display:grid;place-items:center;background:var(--card2);border-radius:14px;padding:10px;min-height:200px}
-.shp img{max-width:100%;max-height:42vh;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.sheet-in>*{flex-shrink:0}
+.shp{flex:none;display:flex;align-items:center;justify-content:center;background:var(--card2);border-radius:14px;padding:10px;height:min(40vh,420px);overflow:hidden}
+.shp img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .tgl{display:flex;flex-wrap:wrap;gap:8px}.tgl button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;padding:7px 13px;font:inherit;font-size:14px}
 .tgl button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .shw{font-size:13px;color:var(--danger);margin:0}
@@ -515,7 +516,7 @@ function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class=
  <button class="row" id="reset"><span class="grow danger">${tt("Fortschritt zurücksetzen","İlerlemeyi sıfırla")}</span></button></div>
  <p class="gfoot">${tt("Beim Sichern öffnet sich das Teilen-Menü. Wähle „In Dateien sichern“ und dort iCloud Drive, dann ist die Sicherung auch in der Cloud. Lesezeichen, Notizen und Lesetage sind mit drin.","Yedeklerken paylaşma menüsü açılır. „Dosyalar’a Kaydet“i ve orada iCloud Drive’ı seç, böylece yedek bulutta da olur. Yer imleri, notlar ve okuma günleri de dahildir.")}</p></div>
  <div><p class="ghead">${tt("Quellen","Kaynaklar")}</p><div class="group"><div class="row"><span class="grow smeta" style="font-size:14px">${tt("Arabischer Text und Lautschrift: Tanzil / quran-api. Türkisch und Erklärungen: Diyanet Kur'an-ı Kerim Meali. Deutsch: Max Henning. Mazedonisch (lateinisch): Hasan Gilo. Seitenzahlen und Cüz: Diyanet-Mushaf. Rezitation: islamic.network / everyayah.com. Arabisch in türkischer Schreibweise: Diyanet-Mushaf (alperenugus/Kuran, CC BY 4.0). Schriften: Shaikh Hamdullah Mushaf (Diyanet) und KFGQPC Uthmanic Hafs (King Fahd Complex) nur aus deiner Inhaltsdatei, Amiri und Scheherazade (SIL, OFL).","Arapça metin ve okunuş: Tanzil / quran-api. Türkçe meal ve açıklamalar: Diyanet Kur'an-ı Kerim Meali. Almanca: Max Henning. Makedonca (Latin harfli): Hasan Gilo. Sayfa ve cüz numaraları: Diyanet Mushafı. Tilavet: islamic.network / everyayah.com. Türk imlasıyla Arapça: Diyanet Mushafı (alperenugus/Kuran, CC BY 4.0). Yazı tipleri: Şeyh Hamdullah Mushafı (Diyanet) ve KFGQPC Uthmanic Hafs (Kral Fahd Kompleksi) yalnızca içerik dosyandan, Amiri ve Scheherazade (SIL, OFL).")}</span></div></div></div>
- <p class="gfoot" style="text-align:center">${tt("App-Version","Uygulama sürümü")} 14</p></main></div>${tabs()}`;
+ <p class="gfoot" style="text-align:center">${tt("App-Version","Uygulama sürümü")} 15</p></main></div>${tabs()}`;
  $("#dm").onclick=()=>setDay(-1);$("#dp").onclick=()=>setDay(1);
  document.querySelectorAll("[data-lay]").forEach(c=>c.onchange=()=>{S.layers[c.dataset.lay]=c.checked?1:0;save()});
  document.querySelectorAll("#fs [data-v]").forEach(b=>b.onclick=()=>{S.font=b.dataset.v;save();renderSet()});
@@ -551,7 +552,7 @@ function shParts(p){const L=loc(p),v=D.v[p],g=D.g[v[3]],o=S.shr,out=[];
  if(o.de)out.push({k:"de",lab:tt("Deutsch · Henning","Almanca · Henning"),t:v[2]});
  if(o.mk&&v[5])out.push({k:"mk",lab:tt("Makedonski · Hasan Gilo","Makedonca · Hasan Gilo"),t:v[5]});
  return out}
-function wrap(ctx,text,maxW){const words=text.split(/\s+/).filter(Boolean),lines=[];let cur="";
+function wrap(ctx,text,maxW){const words=text.split(/[ \t\n]+/).filter(Boolean),lines=[];let cur="";
  for(const w of words){const t=cur?cur+" "+w:w;if(ctx.measureText(t).width<=maxW||!cur)cur=t;else{lines.push(cur);cur=w}}if(cur)lines.push(cur);return lines}
 async function shDraw(p){const [W,H]=SH_FMT[S.shr.fmt]||SH_FMT.story,th=SH_TH[S.shr.th]||SH_TH.creme,o=S.shr,L=loc(p),v=D.v[p];
  const fam=FONTS[curFont()].css;try{await document.fonts.load(`60px ${fam}`,arText(v));await document.fonts.ready}catch(e){}
@@ -572,7 +573,7 @@ async function shDraw(p){const [W,H]=SH_FMT[S.shr.fmt]||SH_FMT.story,th=SH_TH[S.
  const fy=H-m-56;x.fillStyle=th.mute;x.font=`600 26px ${SANS}`;x.fillText(tt("Vers für Vers","Ayet Ayet")+"  ·  "+tt("Koran ","Kur'an ")+L.s[0]+":"+L.v,W/2,fy);
  // content box
  const bx=m+70,bw=W-2*bx,yTop=top+ah+150,yBot=fy-70,avail=yBot-yTop,parts=shParts(p),base=S.shr.fmt==="story"?1:S.shr.fmt==="post"?.84:.74;
- const arStr=arText(v)+" ﴿"+AR(L.v)+"﴾";let lay=null,k=1,over=false;
+ const arStr=arText(v)+"\u00A0﴿"+AR(L.v)+"﴾";let lay=null,k=1,over=false;
  const build=k=>{const kt=Math.min(1.25,Math.sqrt(k)),arS=Math.round(80*base*Math.min(k,1.15)),txS=Math.round(42*base*kt),labS=Math.max(18,Math.round(22*base*kt)),items=[];let hgt=0;
   if(o.ar){x.font=`${arS}px ${fam}`;x.direction="rtl";const ls=wrap(x,arStr,bw);items.push({t:"ar",ls,s:arS,lh:arS*1.85});hgt+=ls.length*arS*1.85}
   if(o.ar&&parts.length){items.push({t:"orn",h:70});hgt+=70}
