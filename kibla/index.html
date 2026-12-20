@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kibla-Kompass</title>
+<meta name="description" content="Zeigt die Gebetsrichtung zur Kaaba von deinem Standort aus. Funktioniert offline, dein Standort bleibt auf dem Gerät.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kibla">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3f8fa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+/* Idee: ein Kıblenüma, der osmanische Kibla-Kompass, bemalt wie eine İznik-Fliese:
+   weiße Glasur, Kobalt, Türkis. Bolusrot trägt nur die Kibla. Stimmt die Richtung, wird der ganze Schirm türkis. */
+@font-face{font-family:AS;font-weight:500;src:url(fonts/alegreya-sans-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:AS;font-weight:500;src:url(fonts/alegreya-sans-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2122,U+2212}
+@font-face{font-family:AS;font-weight:800;src:url(fonts/alegreya-sans-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:AS;font-weight:800;src:url(fonts/alegreya-sans-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2122,U+2212}
+:root{color-scheme:light;--bg:#f3f8fa;--fg:#142b66;--mute:#4d5f8c;--line:#cbd8e6;--sheet:#fff;--field:#eaf1f6;
+ --glaze:#fff;--band:#17357e;--orn:#17357e;--orn2:#0f8591;--orno:.2;--red:#c2371f;--btn:#17357e;--onbtn:#fff;--warn:#9c2c18}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1738;--fg:#eaf1fb;--mute:#a9b9dc;--line:#2a3c70;--sheet:#13224d;--field:#1d2f62;
+ --glaze:#12224f;--band:#2c52b0;--orn:#8fb0f5;--orn2:#3cbcc6;--orno:.26;--red:#f2664a;--btn:#eaf1fb;--onbtn:#0b1738;--warn:#ffab97}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:500 18px/1.4 AS,system-ui,sans-serif;-webkit-text-size-adjust:100%;touch-action:manipulation;transition:background-color .45s,color .45s}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--orn2);outline-offset:3px}
+[hidden]{display:none!important}
+body.on{--bg:#0b7480;--fg:#fff;--mute:#e0f5f6;--line:#3f9aa4;--glaze:#fff;--band:#17357e;--orn:#17357e;--orn2:#0f8591;--orno:.2;--red:#c2371f;--btn:#fff;--onbtn:#0b5a63;--warn:#fff}
+body.on dialog{--fg:#142b66;--mute:#4d5f8c;--line:#cbd8e6;--btn:#17357e;--onbtn:#fff;--warn:#9c2c18}
+
+main{min-height:100svh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;align-items:center;
+ padding:max(8px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,calc(env(safe-area-inset-bottom) + 6px)) max(18px,env(safe-area-inset-left))}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px}
+header button{min-height:44px;display:flex;align-items:center;gap:8px;min-width:0}
+header svg{width:20px;height:20px;flex:none}
+#place b{font-weight:800;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#more{font-weight:800;color:var(--mute);flex:none}
+
+.dial{width:min(94vw,50svh,480px);aspect-ratio:1;margin:auto 0;flex:none;display:block;overflow:visible}
+.dial *{transition:fill .45s,stroke .45s}
+#plate,#sunm{will-change:transform}
+.dial text{font:800 17px AS,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.dial .deg{font-weight:500;font-size:10.5px;fill:#cfdcf6}
+
+.say{width:100%;text-align:center;margin:auto 0;min-height:148px;display:flex;flex-direction:column;justify-content:center}
+.say h1{margin:0;font-weight:800;font-size:clamp(31px,8.6vw,42px);line-height:1.06;letter-spacing:-.01em;text-wrap:balance}
+.turn{display:flex;align-items:center;justify-content:center;gap:16px}
+.turn svg{width:54px;height:54px;flex:none;color:var(--red)}
+.turn .l svg,.turn.l svg{transform:scaleX(-1)}
+.turn b{font-weight:800;font-size:clamp(68px,21vw,96px);line-height:.95;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.02em}
+.turn span{font-size:24px;line-height:1.1;text-align:left}
+.say p{margin:10px auto 0;color:var(--mute);max-width:34ch;text-wrap:balance;font-variant-numeric:lining-nums}
+.foot{width:100%;display:flex;flex-direction:column;gap:12px;align-items:center;padding-top:14px}
+.hint{margin:0;text-align:center;font-size:17px;line-height:1.35;color:var(--warn);max-width:40ch;text-wrap:balance}
+.cta{width:100%;max-width:420px;min-height:56px;border-radius:12px;background:var(--btn);color:var(--onbtn);font-weight:800;font-size:19px;padding:8px 18px}
+.cta:active{opacity:.85}.cta:disabled{opacity:.6}
+.alt{min-height:44px;font-weight:800;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:88svh;background:var(--sheet);color:var(--fg);border-radius:20px 20px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(8,18,48,.5)}
+.in{padding:8px 20px calc(24px + env(safe-area-inset-bottom))}
+.sh{position:sticky;top:0;background:var(--sheet);display:flex;justify-content:space-between;align-items:center;min-height:60px;z-index:1}
+.sh h2{margin:0;font-weight:800;font-size:25px}
+.sh button{min-height:44px;font-weight:800}
+dl{margin:0;display:grid;grid-template-columns:1fr auto;font-variant-numeric:lining-nums tabular-nums}
+dt,dd{margin:0;padding:11px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--mute);padding-right:14px}dd{font-weight:800;text-align:right}
+.in h3{margin:24px 0 4px;font-weight:800;font-size:20px}
+.in p{margin:0;max-width:60ch}
+.in .q{color:var(--mute);font-size:16px;margin-top:10px}
+.seg{display:flex;gap:8px;margin-top:10px}
+.seg button{flex:1;min-height:46px;border-radius:10px;border:2px solid var(--line);font-weight:800}
+.seg button[aria-pressed=true]{border-color:var(--fg)}
+input[type=search]{width:100%;min-height:52px;border:2px solid transparent;border-radius:12px;background:var(--field);padding:8px 14px;font-size:18px;margin:14px 0 4px;-webkit-appearance:none;appearance:none}
+input[type=search]:focus{outline:0;border-color:var(--orn2)}
+#res{list-style:none;margin:0;padding:0;min-height:42svh}
+#res button{width:100%;min-height:54px;text-align:left;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+#res b{font-weight:800}#res span{color:var(--mute);text-align:right}
+#res p{padding:14px 0;color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-height:620px){.say{min-height:120px}.turn b{font-size:60px}.dial{width:min(94vw,42svh)}.say p{margin-top:6px}}
+@media (orientation:landscape) and (max-height:520px){
+ main{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto;column-gap:32px;max-width:none}
+ header{grid-column:2}.dial{grid-row:1/4;grid-column:1;width:min(88svh,48vw)}.say,.foot{grid-column:2}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <button id="place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5c4.6-4.9 7-8.5 7-11.7a7 7 0 1 0-14 0c0 3.2 2.4 6.8 7 11.7Z"/><circle cx="12" cy="9.8" r="2.4"/></svg><b></b></button>
+  <button id="more"></button>
+ </header>
+ <svg class="dial" viewBox="-200 -200 400 400" role="img" aria-labelledby="dt"><title id="dt"></title>
+  <path id="arc" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/>
+  <g id="plate"></g>
+  <path id="notch" d="M0-177 L-11-198 H11Z" fill="var(--fg)"/>
+ </svg>
+ <section class="say" id="say"></section>
+ <div class="foot" id="foot"></div>
+ <div class="sr" aria-live="polite" id="live"></div>
+</main>
+<dialog id="dInfo" aria-labelledby="hInfo"><div class="in" id="info"></div></dialog>
+<dialog id="dOrt" aria-labelledby="hOrt"><div class="in">
+ <div class="sh"><h2 id="hOrt"></h2><button data-close></button></div>
+ <button class="cta" id="gps" style="max-width:none"></button>
+ <input type="search" id="q" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+ <ul id="res"></ul>
+</div></dialog>
+<script src="kern.js"></script>
+<script>
+"use strict";
+const K=Kern,$=s=>document.querySelector(s),KEY="kibla-v1";
+const S=Object.assign({lang:(navigator.language||"").toLowerCase().startsWith("tr")?"tr":"de",pos:null},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})());
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const TR=()=>S.lang==="tr",t=(d,r)=>TR()?r:d,num=(x,f=0)=>x.toLocaleString(TR()?"tr-TR":"de-DE",{minimumFractionDigits:f,maximumFractionDigits:f});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const DOE=window.DeviceOrientationEvent,ASK=!!(DOE&&typeof DOE.requestPermission==="function");
+
+/* ---------- Zustand ---------- */
+// sensor: idle | wait | live | none | denied
+let sensor="idle",busy=false,geoErr="",heading=null,shown=null,acc=null,tilt=0,aligned=false,Q=0,DEC=0,waitT=0,lastEv=0,lock=null;
+const DIRS=()=>TR()?["kuzey","kuzeydoğu","doğu","güneydoğu","güney","güneybatı","batı","kuzeybatı"]:["Norden","Nordosten","Osten","Südosten","Süden","Südwesten","Westen","Nordwesten"];
+const dir=a=>DIRS()[Math.round(K.n360(a)/45)%8],deg=a=>Math.round(K.n360(a))%360;
+
+/* ---------- Orte (offline) ---------- */
+let ORTE=null;
+const fold=s=>s.toLowerCase().replace(/ı/g,"i").replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const foldUe=s=>fold(s.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue"));
+const orte=()=>ORTE||(ORTE=fetch("orte.txt").then(r=>{if(!r.ok)throw 0;return r.text()}).then(x=>x.split("\n").map(l=>{const[de,tr,cc,a,o]=l.split("|");return{de,tr:tr||de,cc,lat:+a,lon:+o}})).catch(e=>{ORTE=null;throw e}));
+const land=cc=>{if(!cc)return"";try{return new Intl.DisplayNames([S.lang],{type:"region"}).of(cc)}catch(e){return cc}};
+async function nameIt(p){
+ try{let b=null,bd=1e9;for(const o of await orte()){const d=K.distance(p.lat,p.lon,o.lat,o.lon);if(d<bd){bd=d;b=o}}
+  if(S.pos!==p)return;
+  p.de=bd<60?b.de:"";p.tr=bd<60?b.tr:"";p.near=bd>8;save();draw()}catch(e){}
+}
+const coords=p=>`${num(Math.abs(p.lat),3)}° ${p.lat<0?"S":"N"}, ${num(Math.abs(p.lon),3)}° ${p.lon<0?"W":TR()?"E":"O"}`;
+const pname=()=>{const p=S.pos;if(!p)return t("Ort wählen","Konum seç");const n=p[S.lang];return n?(p.near&&p.src==="gps"?t("Nahe ","Yakın: ")+n:n):coords(p)};
+
+/* ---------- Standort ---------- */
+function setPos(p){S.pos=p;save();geoErr="";calc();if(!p.de)nameIt(p);draw()}
+function locate(fine){
+ return new Promise(res=>{
+  if(!navigator.geolocation){geoErr="none";return res(false)}
+  navigator.geolocation.getCurrentPosition(g=>{
+   const c=g.coords;setPos({lat:c.latitude,lon:c.longitude,acc:c.accuracy,src:"gps",at:Date.now()});
+   if(!fine&&K.distance(c.latitude,c.longitude)<60)locate(true); // nah an Mekka zählt jeder Meter
+   res(true)},e=>{geoErr=e.code===1?"denied":"fail";res(false)},{enableHighAccuracy:!!fine,timeout:15000,maximumAge:fine?0:3e5});
+ });
+}
+function calc(){const p=S.pos;if(!p)return;Q=K.qibla(p.lat,p.lon);DEC=K.declination(p.lat,p.lon)}
+
+/* ---------- Kompass ---------- */
+function onOri(e){
+ let h=null;
+ if(typeof e.webkitCompassHeading==="number"){ // iOS: magnetisch Nord, Genauigkeit < 0 heißt ungültig
+  acc=e.webkitCompassAccuracy;if(!(acc<0))h=e.webkitCompassHeading;
+ }else if((e.absolute||e.type==="deviceorientationabsolute")&&e.alpha!=null){acc=null;h=360-e.alpha;
+  if(Math.abs(e.beta)>90)h+=180}
+ if(h==null||!isFinite(h))return;
+ tilt=Math.max(Math.abs(e.beta||0),Math.abs(e.gamma||0));
+ const s=screen.orientation&&typeof screen.orientation.angle==="number"?screen.orientation.angle:(window.orientation||0);
+ heading=K.n360(h+s+DEC);lastEv=performance.now();
+ if(sensor!=="live"){sensor="live";clearTimeout(waitT);shown=heading;wake();draw();requestAnimationFrame(loop)}
+}
+function listen(){
+ sensor="wait";draw();
+ addEventListener("ondeviceorientationabsolute"in window?"deviceorientationabsolute":"deviceorientation",onOri);
+ clearTimeout(waitT);waitT=setTimeout(()=>{if(sensor==="wait"){sensor="none";draw()}},3500);
+}
+async function compass(){ // muss direkt aus dem Antippen heraus laufen, sonst fragt iOS nicht
+ if(!DOE){sensor="none";return}
+ if(ASK){let r;try{r=await DOE.requestPermission()}catch(e){r="denied"}if(r!=="granted"){sensor="denied";return}}
+ listen();
+}
+async function start(){
+ if(busy)return;busy=true;draw();
+ if(sensor!=="live"&&sensor!=="wait")await compass();
+ if(!S.pos||S.pos.src==="gps")await locate();
+ busy=false;draw();
+}
+async function wake(){try{if(navigator.wakeLock&&!document.hidden)lock=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&sensor==="live"){wake();if(S.pos&&S.pos.src==="gps"&&Date.now()-S.pos.at>6e5)locate()}});
+
+/* ---------- Scheibe ---------- */
+const xy=(a,r)=>{a*=Math.PI/180;return(Math.sin(a)*r).toFixed(2)+" "+(-Math.cos(a)*r).toFixed(2)};
+function plate(){
+ let s=`<circle r="172" fill="var(--glaze)"/><circle r="158" fill="none" stroke="var(--band)" stroke-width="28"/><circle r="139" fill="none" stroke="var(--band)" stroke-width="1.5"/>`;
+ let k="";for(let a=0;a<360;a+=5)if(a%30)k+=`M${xy(a,172)}L${xy(a,a%10?168:165)}`;
+ s+=`<path d="${k}" stroke="#fff" stroke-opacity=".75" stroke-width="1.3"/>`;
+ const N=TR()?["K","D","G","B"]:["N","O","S","W"];
+ for(let a=0;a<360;a+=30)s+=`<text class="${a%90?"deg":""}" transform="rotate(${a}) translate(0 -157.5)">${a%90?a:N[a/90]}</text>`;
+ // İznik-Ranke: acht Tulpen, dazwischen Saz-Blätter, in der Mitte eine Rosette
+ let o="";
+ for(let i=0;i<8;i++){const r=i*45;
+  o+=`<g transform="rotate(${r})"><path d="M0-40V-72" stroke="var(--orn)" stroke-width="2.4" fill="none"/>
+  <path d="M0-72C-15-77-18-96-12-118C-8-108-5-104-3-101C-2-110-1-117 0-123C1-117 2-110 3-101C5-104 8-108 12-118C18-96 15-77 0-72Z" fill="var(--orn)"/></g>
+  <g transform="rotate(${r+22.5})"><path d="M0-34C-5-60 9-66 4-92C2-104-4-112-11-118C-22-96-19-60 0-34Z" fill="var(--orn2)"/><path d="M0-34C5-60-9-66 2-92" fill="none"/><circle cx="6" cy="-121" r="3.6" fill="var(--orn2)"/></g>`}
+ for(let i=0;i<16;i++)o+=`<path transform="rotate(${i*22.5})" d="M0-16C-6-22-5-31 0-35C5-31 6-22 0-16Z" fill="var(--orn${i%2?2:""})"/>`;
+ s+=`<g opacity="var(--orno)" style="opacity:var(--orno)">${o}</g>`;
+ s+=`<g id="sunm"><g transform="translate(0 -126)"><circle r="7.5" fill="#f0b323" stroke="var(--glaze)" stroke-width="2"/><path d="${[0,45,90,135,180,225,270,315].map(a=>`M${xy(a,10.5)}L${xy(a,14)}`).join("")}" stroke="#f0b323" stroke-width="2.6" stroke-linecap="round"/></g></g>`;
+ s+=`<g id="needle"><path d="M0-112L7 0A7 7 0 0 1-7 0Z" fill="var(--red)"/><path d="M0 12V42" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/><circle r="12" fill="var(--red)"/><circle r="4.5" fill="var(--glaze)"/>
+ <g transform="translate(0 -133)"><circle r="29" fill="var(--red)"/><path d="M0-17L16-9V10L0 18L-16 10V-9Z" fill="#0c0f1a"/><path d="M0-17L16-9L0-1L-16-9Z" fill="#2b3147"/><path d="M-16-4L0 4L16-4V0L0 8L-16 0Z" fill="#e9b949"/><path d="M5.5 18.2V9.2L11 6.4V12.6" fill="none" stroke="#e9b949" stroke-width="1.6" transform="translate(0 -2.6)"/></g></g>`;
+ $("#plate").innerHTML=s;
+}
+function arc(d){
+ const a=Math.abs(d),r=186;if(a<5){$("#arc").removeAttribute("d");return}
+ const s=Math.sign(d);$("#arc").setAttribute("d",`M${xy(s*5,r)}A${r} ${r} 0 ${a>184?1:0} ${s>0?1:0} ${xy(d,r)}`);
+}
+let sunAt=0,SUN=null;
+function sunTick(){if(!S.pos)return;sunAt=Date.now();SUN=K.sun(S.pos.lat,S.pos.lon,new Date());const m=$("#sunm");m.style.display=SUN.alt>1?"":"none";m.setAttribute("transform",`rotate(${SUN.az})`)}
+function paint(h){
+ $("#plate").style.transform=`rotate(${-h}deg)`;
+ $("#needle").setAttribute("transform",`rotate(${Q})`);
+ if(Date.now()-sunAt>3e4)sunTick();
+}
+let prev=0;
+function loop(now){
+ if(sensor!=="live")return;
+ const dt=Math.min(100,now-prev);prev=now;
+ const d=K.diff(heading,shown);shown=K.n360(shown+(Math.abs(d)<.05?d:d*(1-Math.exp(-dt/110))));
+ paint(shown);
+ const q=K.diff(Q,shown),was=aligned;
+ aligned=usable()&&Math.abs(q)<=(aligned?5:3);
+ if(aligned!==was){if(aligned&&navigator.vibrate)navigator.vibrate(60);mood();if(aligned)$("#live").textContent=t("Das ist die Kibla.","Kıble bu yönde.")}
+ arc(S.pos?q:0);say();
+ requestAnimationFrame(loop);
+}
+const badAcc=()=>acc!=null&&(acc<0||acc>45);
+const usable=()=>!!S.pos&&sensor==="live"&&tilt<60&&!badAcc();
+function mood(){document.body.classList.toggle("on",aligned);theme()}
+function theme(){const m=$('meta[name="theme-color"]');m.content=getComputedStyle(document.body).getPropertyValue("--bg").trim()}
+
+/* ---------- Text ---------- */
+const ARROW='<svg viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 42C8 24 20 15 44 17"/><path d="M33 5L45 17L33 29"/></svg>';
+let html="",fhtml="",spoke=0;
+const put=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};
+function say(){
+ const p=S.pos;let h="",f="";
+ const at=()=>t(`Die Kibla liegt bei ${deg(Q)}°, Richtung ${dir(Q)}.`,`Kıble ${deg(Q)}°, yön: ${dir(Q)}.`);
+ const btn=(id,l,c="cta")=>`<button class="${c}" data-act="${id}"${busy?" disabled":""}>${l}</button>`,hint=x=>`<p class="hint">${x}</p>`;
+ if(!p){
+  h=`<h1>${t("Finde die Kibla","Kıbleyi bul")}</h1><p>${t("Dafür braucht die App deinen Standort und den Kompass. Beides bleibt auf deinem Gerät.","Uygulamanın konumuna ve pusulaya ihtiyacı var. İkisi de cihazında kalır.")}</p>`;
+  if(geoErr==="denied")f+=hint(IOS?t("Standort ist gesperrt. Erlaube ihn unter Einstellungen, Datenschutz & Sicherheit, Ortungsdienste, Safari-Websites.","Konum kapalı. Ayarlar, Gizlilik ve Güvenlik, Konum Servisleri, Safari Web Siteleri bölümünden izin ver."):t("Standort ist gesperrt. Erlaube ihn in den Website-Einstellungen deines Browsers.","Konum kapalı. Tarayıcının site ayarlarından izin ver."));
+  else if(geoErr)f+=hint(t("Dein Standort wurde nicht gefunden. Versuch es am Fenster noch einmal oder wähl deinen Ort selbst.","Konumun bulunamadı. Pencere kenarında tekrar dene ya da şehrini kendin seç."));
+  f+=btn("start",busy?t("Standort wird gesucht …","Konum aranıyor …"):geoErr?t("Nochmal versuchen","Tekrar dene"):t("Standort und Kompass erlauben","Konuma ve pusulaya izin ver"))+btn("ort",t("Ort selbst wählen","Şehri kendin seç"),"alt");
+ }else if(sensor==="live"){
+  const q=K.diff(Q,shown),a=Math.round(Math.abs(q));
+  if(tilt>=60){h=`<h1>${t("Halte das Handy flach","Telefonu düz tut")}</h1><p>${t("Wie einen Kompass, mit dem Bildschirm nach oben.","Pusula gibi, ekran yukarı baksın.")}</p>`}
+  else if(badAcc()){h=`<h1>${t("Kompass kalibrieren","Pusulayı kalibre et")}</h1><p>${t("Bewege das Handy ein paar Mal in einer liegenden Acht.","Telefonu birkaç kez yatay sekiz çizerek hareket ettir.")}</p>`}
+  else if(aligned){h=`<h1>${t("Das ist die Kibla","Kıble bu yönde")}</h1><p>${t(`Bis zur Kaaba sind es ${num(K.distance(p.lat,p.lon))} km.`,`Kâbe'ye uzaklık ${num(K.distance(p.lat,p.lon))} km.`)}</p>`}
+  else{h=`<div class="turn${q<0?" l":""}">${ARROW}<b>${a}°</b><span>${q>0?t("nach<br>rechts","sağa<br>dön"):t("nach<br>links","sola<br>dön")}</span></div><p>${at()}</p>`;
+   const n=performance.now();if(n-spoke>4000){spoke=n;$("#live").textContent=q>0?t(`${a} Grad nach rechts drehen`,`${a} derece sağa dön`):t(`${a} Grad nach links drehen`,`${a} derece sola dön`)}}
+  if(tilt<60&&acc>20&&acc<=45)f=hint(t(`Kompass gerade ungenau, etwa ±${Math.round(acc/5)*5}°. Geh weg von Metall und bewege das Handy in einer Acht.`,`Pusula şu an hassas değil, yaklaşık ±${Math.round(acc/5)*5}°. Metalden uzaklaş ve telefonla sekiz çiz.`));
+ }else{
+  h=`<h1>${deg(Q)}°, ${dir(Q)}</h1>`;
+  if(sensor==="wait")h+=`<p>${t("Kompass startet …","Pusula başlıyor …")}</p>`;
+  else if(sensor==="none"){h+=`<p>${t(`Dieses Gerät liefert keine Kompassdaten. Auf einem Magnetkompass stellst du ${deg(Q-DEC)}° ein.`,`Bu cihaz pusula verisi vermiyor. Manyetik pusulada ${deg(Q-DEC)}° ayarla.`)}</p>`;
+   if(IOS)f+=hint(t("Am iPhone muss die Kompasskalibrierung an sein: Einstellungen, Datenschutz & Sicherheit, Ortungsdienste, Systemdienste.","iPhone'da Pusula Ayarı açık olmalı: Ayarlar, Gizlilik ve Güvenlik, Konum Servisleri, Sistem Servisleri."));
+   f+=btn("start",t("Kompass nochmal starten","Pusulayı tekrar başlat"))}
+  else if(sensor==="denied"){h+=`<p>${t("Der Kompass ist nicht erlaubt.","Pusulaya izin verilmedi.")}</p>`;f+=hint(IOS?t("Schließ die App ganz, öffne sie neu und tippe bei der Frage nach Bewegung und Ausrichtung auf Erlauben.","Uygulamayı tamamen kapatıp yeniden aç ve hareket ile yön sorusunda İzin Ver'e dokun."):t("Erlaube die Bewegungssensoren in den Website-Einstellungen deines Browsers.","Tarayıcının site ayarlarından hareket sensörlerine izin ver."))+btn("start",t("Kompass nochmal starten","Pusulayı tekrar başlat"))}
+  else{h+=`<p>${t("Starte den Kompass, dann zeigt dir die Nadel den Weg.","Pusulayı başlat, ibre sana yönü göstersin.")}</p>`;f+=btn("start",busy?t("Kompass startet …","Pusula başlıyor …"):t("Kompass starten","Pusulayı başlat"))}
+ }
+ if(p&&geoErr)f=hint(t(`Dein Standort ist gerade nicht verfügbar. Die Richtung gilt für ${esc(pname())}.`,`Konumun şu an alınamıyor. Yön şuna göre: ${esc(pname())}.`))+f;
+ put("#say",h);put("#foot",f);
+}
+function draw(){
+ document.documentElement.lang=S.lang;document.title=t("Kibla-Kompass","Kıble Pusulası");
+ $("#place b").textContent=pname();$("#place").setAttribute("aria-label",t("Ort ändern: ","Konumu değiştir: ")+pname());
+ $("#more").textContent=t("Genauigkeit","Doğruluk");
+ $("#dt").textContent=S.pos?t(`Kompass, Kibla bei ${deg(Q)} Grad`,`Pusula, kıble ${deg(Q)} derece`):t("Kibla-Kompass","Kıble pusulası");
+ $("#needle").style.display=S.pos?"":"none";if(!S.pos)$("#sunm").style.display="none";else sunTick();
+ if(sensor!=="live"){paint(0);arc(0);aligned=false;mood()}
+ say();
+}
+
+/* ---------- Blätter ---------- */
+function info(){
+ const p=S.pos,sn=p&&K.sun(p.lat,p.lon,new Date()),sq=p?K.diff(sn.az,Q):0,r=[];
+ if(p){r.push([t("Kibla ab geografisch Nord","Kıble, coğrafi kuzeye göre"),num(Q,1)+"°"],[t("Auf einem Magnetkompass","Manyetik pusulada"),num(K.n360(Q-DEC),1)+"°"],[t("Entfernung zur Kaaba","Kâbe'ye uzaklık"),num(K.distance(p.lat,p.lon))+" km"],[t("Standort","Konum"),coords(p)]);
+  if(p.src==="gps"&&p.acc)r.push([t("Genauigkeit des Standorts","Konum doğruluğu"),p.acc<1000?`±${num(p.acc)} m`:`±${num(p.acc/1000,1)} km`]);
+  if(sensor==="live"&&acc>0)r.push([t("Genauigkeit des Kompasses","Pusula doğruluğu"),`±${num(acc)}°`])}
+ const sunTxt=!p?"":sn.alt>1?t(`Die Sonne steht gerade ${Math.round(Math.abs(sq))}° ${sq>0?"rechts":"links"} von der Kibla. Dreh dich zur Kibla: Steht das Sonnensymbol auf der Scheibe dort, wo du die Sonne wirklich siehst, stimmt der Kompass.`,`Güneş şu anda kıblenin ${Math.round(Math.abs(sq))}° ${sq>0?"sağında":"solunda"}. Kıbleye dön: kadrandaki güneş simgesi gerçek güneşle aynı yöndeyse pusula doğrudur.`):t("Die Sonne ist gerade nicht zu sehen. Tagsüber zeigt die Scheibe ein Sonnensymbol. Steht es dort, wo du die Sonne wirklich siehst, stimmt der Kompass.","Güneş şu anda görünmüyor. Gündüz kadranda bir güneş simgesi çıkar. Gerçek güneşle aynı yöndeyse pusula doğrudur.");
+ $("#info").innerHTML=`<div class="sh"><h2 id="hInfo">${t("Genauigkeit","Doğruluk")}</h2><button data-close>${t("Fertig","Bitti")}</button></div>
+ ${r.length?`<dl>${r.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join("")}</dl><h3>${t("Mit der Sonne prüfen","Güneşle kontrol et")}</h3><p>${sunTxt}</p>`:""}
+ <h3>${t("Wenn der Kompass springt","Pusula oynuyorsa")}</h3><p>${t("Metall und Magnete stören ihn: Hüllen mit Magnet, Heizkörper, Auto, Stahlbeton. Nimm die Hülle ab, geh ein paar Schritte weiter und bewege das Handy in einer liegenden Acht.","Metal ve mıknatıs pusulayı bozar: mıknatıslı kılıf, kalorifer, araba, betonarme. Kılıfı çıkar, birkaç adım uzaklaş ve telefonu yatay sekiz çizerek hareket ettir.")}</p>
+ <h3>${t("Sprache","Dil")}</h3><div class="seg"><button data-lang="de" lang="de" aria-pressed="${!TR()}">Deutsch</button><button data-lang="tr" lang="tr" aria-pressed="${TR()}">Türkçe</button></div>
+ <p class="q">${t("Gerechnet wird der kürzeste Weg über die Erdkugel. Die Abweichung zwischen magnetisch und geografisch Nord ist eingerechnet (WMM 2025). Dein Standort verlässt das Gerät nicht. Städte: GeoNames, CC BY 4.0.","Yön, yerküre üzerindeki en kısa yola göre hesaplanır. Manyetik ve coğrafi kuzey arasındaki sapma hesaba katılır (WMM 2025). Konumun cihazından çıkmaz. Şehirler: GeoNames, CC BY 4.0.")}</p>`;
+}
+async function search(){
+ const q=$("#q").value.trim(),L=$("#res");let a;
+ try{a=await orte()}catch(e){L.innerHTML=`<li><p>${t("Die Ortsliste lädt nicht. Prüf deine Verbindung.","Şehir listesi yüklenemedi. Bağlantını kontrol et.")}</p></li>`;return}
+ if(q!==$("#q").value.trim())return;
+ if(!q){L.innerHTML="";return}
+ const f=fold(q),hit=o=>{let b=0;for(const n of[o.de,o.tr]){for(const x of[fold(n),foldUe(n)]){if(x===f)b=Math.max(b,3);else if(x.startsWith(f))b=Math.max(b,2);else if(x.includes(" "+f)||x.includes("-"+f))b=Math.max(b,1)}}return b};
+ const R=a.map((o,i)=>[hit(o),i,o]).filter(x=>x[0]).sort((x,y)=>y[0]-x[0]||x[1]-y[1]).slice(0,30);
+ L.innerHTML=R.length?R.map(([,i,o])=>`<li><button data-i="${i}"><b>${esc(o[S.lang])}</b><span>${esc(land(o.cc))}</span></button></li>`).join(""):`<li><p>${t("Kein Ort gefunden. Nimm die nächste größere Stadt, für die Richtung macht das kaum einen Unterschied.","Şehir bulunamadı. En yakın büyük şehri seç, yön neredeyse aynı kalır.")}</p></li>`;
+}
+function openOrt(){
+ $("#hOrt").textContent=t("Ort","Konum");$("#dOrt [data-close]").textContent=t("Fertig","Bitti");$("#gps").textContent=t("Meinen Standort verwenden","Bulunduğum konumu kullan");
+ $("#q").placeholder=t("Stadt suchen","Şehir ara");$("#q").setAttribute("aria-label",t("Stadt suchen","Şehir ara"));$("#q").value="";$("#res").innerHTML="";orte().catch(()=>{});$("#dOrt").showModal();$("#hOrt").parentElement.scrollIntoView();
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("button");if(e.target.tagName==="DIALOG"){e.target.close();return}if(!b)return;
+ if(b.dataset.act==="start")start();
+ else if(b.dataset.act==="ort"||b.id==="place")openOrt();
+ else if(b.id==="more"){info();$("#dInfo").showModal()}
+ else if("close"in b.dataset)b.closest("dialog").close();
+ else if(b.dataset.lang){S.lang=b.dataset.lang;save();plate();draw();info()}
+ else if(b.id==="gps"){$("#dOrt").close();const o=S.pos;S.pos=null;busy=true;draw();if(sensor==="idle")await compass();const ok=await locate();busy=false;if(!ok&&o){S.pos=o;save()}draw()}
+ else if(b.dataset.i){const o=(await orte())[b.dataset.i];$("#dOrt").close();setPos({lat:o.lat,lon:o.lon,de:o.de,tr:o.tr,src:"wahl",at:Date.now()})}
+});
+$("#q").addEventListener("input",search);
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",theme);
+
+/* ---------- Start ---------- */
+plate();calc();draw();
+(async()=>{
+ // Ohne Nachfrage starten, wo es schon erlaubt ist
+ if(S.pos){if(!ASK){if(DOE)listen();else{sensor="none";draw()}}else try{if(await DOE.requestPermission()==="granted"&&sensor==="idle")listen()}catch(e){}}
+ try{const g=await navigator.permissions.query({name:"geolocation"});if(g.state==="granted"&&S.pos&&S.pos.src==="gps")locate()}catch(e){}
+})();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
