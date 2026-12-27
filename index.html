@@ -125,6 +125,18 @@ input[type=time]{background:var(--card2);border:0;border-radius:8px;padding:6px 
 .link{color:var(--accent);background:none;border:0;padding:0;font-weight:500}
 .danger{color:var(--danger)}
 /* notes / sheets */
+.fn{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}.txt sup.fn{background:var(--accent-2);border-radius:6px;padding:1px 5px;margin:0 1px;font-size:.66em}
+.fn:after{content:"";position:absolute;inset:-12px -8px}
+.fnrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--mute)}
+.fnb{border:0;background:var(--accent-2);color:var(--accent);font:inherit;font-weight:700;min-width:36px;height:32px;border-radius:9px;padding:0 10px}.fnb[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.quo{border-left:3px solid var(--gold);padding-left:10px;color:var(--mute)!important;margin:0}
+.sumc{font-size:calc(var(--tx-size) + 1px);line-height:1.55;margin:0;color:var(--fg)!important}
+.sumh{margin:14px 0 2px;font-size:13px;font-weight:700;color:var(--mute);letter-spacing:.02em}
+.suml{list-style:none;margin:0;padding:0}.suml li{padding:9px 0 9px 18px;border-top:1px solid var(--line);position:relative;line-height:1.45}.suml li:first-child{border-top:0}.suml li:before{content:"";position:absolute;left:1px;top:1.15em;width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+.ref{border:0;background:none;padding:4px 2px;margin:-4px 0;color:var(--accent);font:inherit;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wx{background:var(--card);border-radius:16px;padding:0 16px}.wx summary{list-style:none;display:flex;justify-content:space-between;gap:10px;padding:15px 0;font-weight:600;cursor:pointer}.wx summary::-webkit-details-marker{display:none}.wx summary:after{content:"+";color:var(--accent);font-size:20px;line-height:1}.wx[open] summary:after{content:"−"}.wx section.card{background:none;padding:8px 0;box-shadow:none;border:0;border-top:1px solid var(--line);border-radius:0}
+.nw{white-space:nowrap}.ref{padding-left:0;padding-right:0}.sheet .sumh{margin:14px 0 2px}.sheet-in>[data-x]{position:sticky;bottom:0;box-shadow:0 60px 0 60px var(--card),0 0 0 8px var(--card);clip-path:inset(-8px -20px -60px);flex:none;z-index:1}
+.sumb{display:block;margin:6px auto 0;border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:600;padding:8px 12px}
 .note{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .note:last-child{border-bottom:0}
 .note .n{flex:none;min-width:24px;height:24px;border-radius:7px;background:var(--accent-2);color:var(--accent);font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 5px}
@@ -241,7 +253,9 @@ function toast(t){const e=document.createElement("div");e.className="toast";e.se
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("vfv",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function dbGet(k){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction("kv").objectStore("kv").get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error)})}
 async function dbSet(k,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
-function fixD(d){const s=d&&d.s&&d.s[101];if(s&&s[2]==="NACH MEHR"){s[2]="Et-Takâthur";if(s[1]==="Das Streben")s[1]="Das Streben nach mehr"}return d}
+const DEFIX={"Verderbenstiften":"Verderben stiften","Christensagen":"Christen sagen","Zeugenwerden":"Zeugen werden","Kraftmehren":"Kraft mehren","Lehmerschaffen":"Lehm erschaffen","Lasttragen":"Last tragen","Stauberschaffen":"Staub erschaffen","Seeleerschlagen":"Seele erschlagen","Zeichensehen":"Zeichen sehen","Ruferfolgen":"Rufer folgen","Paradiestreiben":"Paradies treiben","Lastablegen":"Last ablegen","Wonneeingehen":"Wonne eingehen","Nachtfolgen":"Nacht folgen","Bruderstärken":"Bruder stärken","Unheilstiften":"Unheil stiften","gibt keinen Allah außer":"gibt keinen Gott außer","dir mächtigen hilft":"dir mächtig hilft","völlig zu–":"völlig zu","Buche Offenbart":"Buche offenbart","ihm Sagt „Sei":"ihm sagt: „Sei"};
+function fixD(d){const s=d&&d.s&&d.s[101];if(s&&s[2]==="NACH MEHR"){s[2]="Et-Takâthur";if(s[1]==="Das Streben")s[1]="Das Streben nach mehr"}
+ if(d&&d.v&&!d._fx){const re=new RegExp(Object.keys(DEFIX).join("|"),"g");for(const v of d.v)v[2]=v[2].replace(re,m=>DEFIX[m]).replace(/([a-zäöüß])([,.])([A-Za-zÄÖÜäöü])/g,"$1$2 $3");d._fx=1}return d}
 function valid(d){return d&&d.app==="versfuervers"&&Array.isArray(d.s)&&d.s.length===114&&Array.isArray(d.v)&&d.v.length===6236&&Array.isArray(d.g)}
 /* ---------- helpers ---------- */
 function loc(pos){let c=pos;for(const s of D.s){if(c<s[4])return{s,v:c+1};c-=s[4]}return null}
@@ -268,7 +282,7 @@ function back(){if(BR!==null)return brStep(-1);if(pgMode())return backPage();if(
 function donePage(){if(S.pos>=6236)return;rollDay();const t=today(),y=new Date();y.setDate(y.getDate()-1);
  if(S.lastDate!==t){S.streak=S.lastDate===dk(y)?S.streak+1:1;S.lastDate=t}
  const from=S.pos,to=pgEnd(from),k=to-from;S.days[t]=(S.days[t]||0)+k;S.pg[t]=(S.pg[t]||0)+1;S.n+=k;S.np=(S.np||0)+1;stopAudio();S.pos=to;
- let o=0;const ends=[];for(const s of D.s){o+=s[4];if(o-1>=from&&o-1<to&&D.g.some(g=>g[0]===s[0]&&g[4].length))ends.push(s[0])}
+ let o=0;const ends=[];for(const s of D.s){o+=s[4];if(o-1>=from&&o-1<to&&(SU||D.g.some(g=>g[0]===s[0]&&g[4].length)))ends.push(s[0])}
  if(ends.length)S.review=ends;
  if(S.np===S.perPage)toast(tt("Tagesziel erreicht","Günlük hedefe ulaşıldı"));anim=true;save();render();scrollTo(0,0)}
 function backPage(){if(S.pos<=0)return;stopAudio();S.review=0;const atStart=S.pos>=6236||S.pos===pgStart(S.pos),tgt=pgStart(S.pos-1),t=today();
@@ -340,7 +354,7 @@ function fitAr(){document.querySelectorAll(".ar[data-ps]").forEach(layoutAr);doc
 let fitT;addEventListener("resize",()=>{clearTimeout(fitT);fitT=setTimeout(fitAr,120)});
 if(document.fonts)document.fonts.addEventListener("loadingdone",()=>fitAr());
 /* Zeilenweise Lautschrift: eigener Umbruch, damit jede arabische Zeile ihre Lautschrift kennt */
-let AL=null;const ALC="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+let AL=null,SU=null;const ALC="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 function latTok(s){const o=[];for(const t of s.trim().split(/\s+/)){if(o.length&&!/\p{L}/u.test(t.replace(/\([^)]*\)/g,"")))o[o.length-1]+=" "+t;else o.push(t)}return o}
 function verseWords(p){const v=D.v[p],ws=arText(v).trim().split(/\s+/),L=loc(p),out=ws.map((t,i)=>({t,p,lat:"",u:1,j:i>0&&WASL.test(t)&&!STOP.test(ws[i-1])}));
  let ok=false;if(AL){const enc=(curFont()!=="hamd"&&AL.m[p])||AL.d[p],un=[...enc].map(c=>{const i=ALC.indexOf(c);return[Math.floor(i/6)+1,i%6+1]}),tk=latTok(v[1]);
@@ -377,8 +391,10 @@ function wireLat(){const b=$("#ltb");if(!b)return;b.onclick=()=>{const mus=pgMod
  if(mus)S.pgLat=S.pgLat?0:1;else if(!pgMode()&&S.focus){if(!S.layers.lat){S.layers.lat=1;reveal=Math.max(1,reveal)}else reveal=reveal>=1?0:1}else S.layers.lat=S.layers.lat?0:1;save();
  keepLine(()=>{if((mus||latLine())&&!(S.focus&&!pgMode())){document.querySelectorAll("#rd .ar[data-ps]").forEach(fitLt);b.setAttribute("aria-pressed",latShown())}else render()})}}
 app.addEventListener("click",e=>{const a=e.target.closest(".av[data-av]");if(a)verseSheet(+a.dataset.av)});
-function suraHead(s){return `<div class="bism-head"><div class="sn">${tt("Sure","Sure")} ${s[0]} · ${esc(sTr(s))} · ${s[4]} ${tt("Verse","Ayet")}</div><div class="ornament"></div>${s[0]!==1&&s[0]!==9?`<p class="ar" lang="ar">${arHtml(arText(D.v[0]))}</p>`:""}</div>`}
-function trHtml(g){return `${esc(g[3]).replace(/\[(\d+)\]/g,"<sup>$1</sup>")}${g[1]!==g[2]?`<span class="grp" style="display:block">${tt(`Gemeinsam übersetzt: Verse ${g[1]} bis ${g[2]}`,`Birlikte çevrildi: ${g[1]}-${g[2]}. ayetler`)}</span>`:""}`}
+function suraHead(s){return `<div class="bism-head"><div class="sn">${tt("Sure","Sure")} ${s[0]} · ${esc(sTr(s))} · ${s[4]} ${tt("Verse","Ayet")}</div>${SU?`<button class="sumb" data-sum="${s[0]}">${tt("Worum geht es in dieser Sure?","Bu sure ne anlatıyor?")}</button>`:""}<div class="ornament"></div>${s[0]!==1&&s[0]!==9?`<p class="ar" lang="ar">${arHtml(arText(D.v[0]))}</p>`:""}</div>`}
+function trSup(g){const i=D.g.indexOf(g);return esc(g[3]).replace(/\[(\d+)\]/g,(m,n)=>`<sup class="fn" role="button" tabindex="0" aria-label="${tt("Erklärung","Açıklama")} ${n}" data-fn="${i}:${n}">${n}</sup>`)}
+function fnRow(g){return g[4].length?`<div class="fnrow">${tt("Erklärungen","Açıklamalar")} ${g[4].map(n=>`<button class="fnb" data-fn="${D.g.indexOf(g)}:${n[0]}">${n[0]}</button>`).join("")}</div>`:""}
+function trHtml(g){return `${trSup(g)}${g[1]!==g[2]?`<span class="grp" style="display:block">${tt(`Gemeinsam übersetzt: Verse ${g[1]} bis ${g[2]}`,`Birlikte çevrildi: ${g[1]}-${g[2]}. ayetler`)}</span>`:""}`}
 function latHtml(v){return esc(v[1]).replace(/\(([^)]*)\)/g,"<em>($1)</em>")}
 function renderPage(){const cp=BR!==null?BR:S.pos;const pct=S.pos/6236*100,np=S.today===today()?(S.np||0):0,goal=np>=S.perPage,lay=S.layers;
  let top,body="",end=6236;
@@ -398,7 +414,7 @@ function renderPage(){const cp=BR!==null?BR:S.pos;const pct=S.pos/6236*100,np=S.
     if(mk&&mk.note)c+=`<p class="txt"><i class="tg">${tt("NOTIZ","NOT")}</i>${esc(mk.note)}</p>`;
     if(lay.lat&&!latLine())c+=`<p class="lat">${latHtml(v)}</p>`;
     if(lay.tr&&!seen.has(v[3])){seen.add(v[3]);c+=`<p class="txt" lang="tr"><i class="tg">TR</i>${trHtml(g)}</p>`}
-    if(lay.de)c+=`<p class="txt" lang="de"><i class="tg">${tt("DE","ALM")}</i>${esc(v[2])}</p>`;
+    if(lay.de)c+=`<p class="txt" lang="de"><i class="tg">${tt("DE","ALM")}</i>${esc(v[2])}</p>${fnRow(g)}`;
     if(lay.mk&&v[5])c+=`<p class="txt" lang="mk"><i class="tg">MK</i>${esc(v[5])}</p>`;
     body+=`<section class="card pv${playing===p?" pl":""}${BRhl===p?" hl":""}" data-cv="${p}">${c}</section>`}}
   body=`<div class="verse${anim?" in":""}">${body}</div>`}
@@ -421,10 +437,27 @@ function toggleMark(p){if(S.marks[p])delete S.marks[p];else S.marks[p]={t:Date.n
 function verseSheet(p){const L=loc(p),v=D.v[p],g=D.g[v[3]],lay=S.layers,mk=S.marks[p],el=document.createElement("div");el.className="sheet";
  el.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true" style="max-height:85vh;overflow:auto"><div class="cardtop"><h3 style="margin:0">${L.s[0]}:${L.v} · ${esc(sNm(L.s))}</h3><span style="display:flex;gap:8px"><button class="ibtn" id="vsp" aria-label="${tt("Vers abspielen","Ayeti dinle")}">${IC.play}</button><button class="ibtn" id="vss" aria-label="${tt("Teilen","Paylaş")}">${IC.share}</button><button class="ibtn${mk?" on":""}" id="vsb" aria-label="${tt("Lesezeichen","Yer imi")}">${mk?IC.marked:IC.mark}</button></span></div>
  <p class="ar" lang="ar" data-ps="${p}"></p>
- ${lay.lat&&!latLine()?`<p class="lat">${latHtml(v)}</p>`:""}${lay.tr?`<p class="txt" lang="tr" style="margin-top:10px"><i class="tg">TR</i>${trHtml(g)}</p>`:""}${lay.de?`<p class="txt" lang="de" style="margin-top:10px"><i class="tg">${tt("DE","ALM")}</i>${esc(v[2])}</p>`:""}${lay.mk&&v[5]?`<p class="txt" lang="mk" style="margin-top:10px"><i class="tg">MK</i>${esc(v[5])}</p>`:""}
+ ${lay.lat&&!latLine()?`<p class="lat">${latHtml(v)}</p>`:""}${lay.tr?`<p class="txt" lang="tr" style="margin-top:10px"><i class="tg">TR</i>${trHtml(g)}</p>`:""}${lay.de?`<p class="txt" lang="de" style="margin-top:10px"><i class="tg">${tt("DE","ALM")}</i>${esc(v[2])}</p>${fnRow(g)}`:""}${lay.mk&&v[5]?`<p class="txt" lang="mk" style="margin-top:10px"><i class="tg">MK</i>${esc(v[5])}</p>`:""}
  <button class="btn sec" id="vsn" style="margin-top:12px">${tt("Notiz","Not")}</button><button class="btn primary" id="vsx">${tt("Schließen","Kapat")}</button></div>`;
  document.body.appendChild(el);fitAr();const close=()=>el.remove();$("#vsx").onclick=close;el.onclick=e=>{if(e.target===el)close()};
  $("#vsp").onclick=()=>{close();toggleAudio(p)};$("#vsb").onclick=()=>{close();toggleMark(p)};$("#vsn").onclick=()=>{close();noteSheet(p)};$("#vss").onclick=()=>{close();shareSheet(p)}}
+/* Worterklärung zu einer Zahl */
+function langSeg(){const de=S.noteLang==="de";return `<div class="seg" role="group" aria-label="${tt("Sprache","Dil")}"><button data-l="de" aria-pressed="${de}">${tt("Deutsch","Almanca")}</button><button data-l="tr" aria-pressed="${!de}">Türkçe</button></div>`}
+function fnSheet(gi,no){const g=D.g[gi];if(!g)return;const el=document.createElement("div");el.className="sheet";const close=()=>el.remove(),s=D.s[g[0]-1];
+ const draw=()=>{const n=g[4].find(x=>x[0]===no);if(!n)return close();const de=S.noteLang==="de"&&n[2],i=g[3].indexOf("["+no+"]"),pre=i<0?"":g[3].slice(0,i).replace(/\s*\[\d+\]/g,"").split(/(?<=[.!?:;])\s+/).pop().trim().split(/\s+/),q=pre?(pre.length>9?"… ":"")+pre.slice(-9).join(" "):"";
+  el.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true" style="max-height:80vh;overflow:auto"><h3 style="margin:0">${tt("Erklärung","Açıklama")} ${no} · ${g[0]}:${g[1]}${g[2]!==g[1]?"-"+g[2]:""}</h3>${q?`<p class="quo" lang="tr">„${esc(q)}“</p>`:""}
+  <p class="sumc" lang="${de?"de":"tr"}">${esc(de?n[2]:n[1])}</p>${g[4].length>1?`<div class="fnrow" style="margin:0">${tt("In diesem Abschnitt","Bu bölümde")} ${g[4].map(x=>`<button class="fnb" data-k="${x[0]}" aria-pressed="${x[0]===no}">${x[0]}</button>`).join("")}</div>`:""}
+  ${langSeg()}<button class="btn primary" data-x>${tt("Schließen","Kapat")}</button></div>`;
+  el.querySelector("[data-x]").onclick=close;el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{no=+b.dataset.k;draw()});el.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.noteLang=b.dataset.l;save();draw()})};
+ el.onclick=e=>{if(e.target===el)close()};document.body.appendChild(el);draw()}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-fn]");if(a){const[g,n]=a.dataset.fn.split(":").map(Number);fnSheet(g,n);return}
+ const r=e.target.closest&&e.target.closest("[data-ref]");if(r){const[s,v]=r.dataset.ref.split(":").map(Number);document.querySelectorAll(".sheet").forEach(x=>x.remove());openBrowse(offset(s,v));return}
+ const m=e.target.closest&&e.target.closest("[data-sum]");if(m){document.querySelectorAll(".sheet").forEach(x=>x.remove());sumSheet(+m.dataset.sum)}});
+/* Zusammenfassung einer Sure */
+function sumHtml(n){const x=SU[n-1][S.noteLang==="de"?0:1],de=S.noteLang==="de";return `<p class="sumc" lang="${S.noteLang}">${esc(x[0])}</p>${x[1].length?`<p class="sumh">${de?"Die wichtigsten Themen":"Başlıca konular"}</p><ul class="suml" lang="${S.noteLang}">${x[1].map(p=>`<li>${esc(p).replace(/(\(?)(\d+):(\d+)(-\d+)?([),]?)/g,(m,a,s,v,e,z)=>`<span class="nw">${a}<button class="ref" data-ref="${s}:${v}">${s}:${v}${e||""}</button>${z}</span>`)}</li>`).join("")}</ul>`:""}`}
+function sumFoot(){return tt("Die Zusammenfassungen hat eine KI (Claude) als Orientierung geschrieben. Sie ersetzen keinen Tafsir. Bei religiösen Fragen hilft ein Imam oder die Diyanet.","Özetler yol göstermek amacıyla bir yapay zekâ (Claude) tarafından yazıldı. Tefsirin yerini tutmaz. Dinî sorularda bir imama veya Diyanet'e danışın.")}
+function sumSheet(n){const el=document.createElement("div");el.className="sheet";const s=D.s[n-1],close=()=>el.remove(),draw=()=>{el.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true" style="max-height:88vh;overflow:auto"><h3 style="margin:0">${n}. ${esc(sNm(s))}</h3><p style="margin:0">${s[4]} ${tt("Verse","ayet")} · ${esc(place(s))}</p>${langSeg()}<div>${sumHtml(n)}</div><p class="gfoot" style="margin:0">${sumFoot()}</p><button class="btn primary" data-x>${tt("Schließen","Kapat")}</button></div>`;
+  el.querySelector("[data-x]").onclick=close;el.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.noteLang=b.dataset.l;save();draw()})};el.onclick=e=>{if(e.target===el)close()};document.body.appendChild(el);draw()}
 function curStreak(){const y=new Date();y.setDate(y.getDate()-1);return S.lastDate===today()||S.lastDate===dk(y)?S.streak:0}
 function backupDue(){return S.pos>20&&Date.now()-(S.lastBackup||0)>7*864e5}
 function renderRead(){const cp=BR!==null?BR:S.pos;const L=cp<D.v.length?loc(cp):null,pct=S.pos/D.v.length*100,nT=S.today===today()?S.n:0;
@@ -440,8 +473,8 @@ function renderRead(){const cp=BR!==null?BR:S.pos;const L=cp<D.v.length?loc(cp):
   if(mk&&mk.note)parts.push(`<section class="card"><p class="lbl">${tt("Meine Notiz","Notum")}</p><p class="txt">${esc(mk.note)}</p></section>`);
   const tr=[];
   if(lay.lat&&!latLine())tr.push([0,`<section class="card"><p class="lbl">${tt("Lautschrift","Okunuş")}</p><p class="lat">${esc(v[1]).replace(/\(([^)]*)\)/g,"<em>($1)</em>")}</p></section>`]);
-  if(lay.tr)tr.push([1,`<section class="card"><p class="lbl"><span>Türkçe</span><span>Diyanet</span></p><p class="txt" lang="tr">${esc(g[3]).replace(/\[(\d+)\]/g,"<sup>$1</sup>")}</p>${g[1]!==g[2]?`<p class="grp">${tt(`Gemeinsam übersetzt: Verse ${g[1]} bis ${g[2]}`,`Birlikte çevrildi: ${g[1]}-${g[2]}. ayetler`)}</p>`:""}</section>`]);
-  if(lay.de)tr.push([1,`<section class="card"><p class="lbl"><span>${tt("Deutsch","Almanca")}</span><span>Henning</span></p><p class="txt" lang="de">${esc(v[2])}</p></section>`]);
+  if(lay.tr)tr.push([1,`<section class="card"><p class="lbl"><span>Türkçe</span><span>Diyanet</span></p><p class="txt" lang="tr">${trSup(g)}</p>${g[1]!==g[2]?`<p class="grp">${tt(`Gemeinsam übersetzt: Verse ${g[1]} bis ${g[2]}`,`Birlikte çevrildi: ${g[1]}-${g[2]}. ayetler`)}</p>`:""}</section>`]);
+  if(lay.de)tr.push([1,`<section class="card"><p class="lbl"><span>${tt("Deutsch","Almanca")}</span><span>Henning</span></p><p class="txt" lang="de">${esc(v[2])}</p>${fnRow(g)}</section>`]);
   if(lay.mk&&v[5])tr.push([1,`<section class="card"><p class="lbl"><span>${tt("Makedonski","Makedonca")}</span><span>Hasan Gilo</span></p><p class="txt" lang="mk">${esc(v[5])}</p></section>`]);
   if(S.focus){const step=reveal;tr.filter(x=>x[0]<step||(x[0]===0&&step>=1)).forEach(x=>{if((x[0]===0&&step>=1)||(x[0]===1&&step>=2))parts.push(x[1])});
    const hasLat=!!lay.lat,need=hasLat&&step<1?tt("Lautschrift zeigen","Okunuşu göster"):step<2?tt("Übersetzung zeigen","Meali göster"):"";
@@ -479,15 +512,16 @@ function noteSheet(pos){const L=loc(pos),mk=S.marks[pos]||{},el=document.createE
  document.body.appendChild(el);$("#nb").focus();
  $("#nn").onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()};
  $("#ny").onclick=()=>{const t=$("#nb").value.trim();if(t)S.marks[pos]={t:mk.t||Date.now(),note:t};else if(S.marks[pos])S.marks[pos].note="";save();el.remove();render()}}
-function renderReview(){const list=Array.isArray(S.review)?S.review:[S.review],sn=list[list.length-1],s=D.s[sn-1],de=S.noteLang==="de";
- const block=n=>{const gs=D.g.filter(g=>g[0]===n&&g[4].length);return (list.length>1?`<h2 class="rvh">${n}. ${esc(sNm(D.s[n-1]))}</h2>`:"")+(gs.length?gs.map(g=>`<section class="card"><p class="lbl">${g[1]===g[2]?tt("Vers ","Ayet ")+g[1]:tt("Verse "+g[1]+" bis "+g[2],"Ayet "+g[1]+"-"+g[2])}</p>${g[4].map(n=>`<div class="note"><span class="n">${n[0]}</span><p lang="${de&&n[2]?"de":"tr"}">${esc(de&&n[2]?n[2]:n[1])}</p></div>`).join("")}</section>`).join(""):`<div class="card"><p class="txt">${tt("Zu dieser Sure gibt es keine Erklärungen.","Bu sure için açıklama yok.")}</p></div>`)},items=list.map(block).join(""),anyN=list.some(n=>D.g.some(g=>g[0]===n&&g[4].length));
- app.innerHTML=`<div class="screen"><header class="top"><div class="top-in"><div class="sname"><h1>${tt("Erklärungen","Açıklamalar")}</h1><span class="vpos">${list.map(n=>n+". "+esc(sNm(D.s[n-1]))).join(", ")}</span></div></div></header>
- <main class="wrap"><div class="banner">${isTR()?(list.length>1?list.join(", ")+". sureler tamamlandı.":s[0]+". sure tamamlandı.")+" Ayetlerine ait açıklamalar burada. Numaralar Türkçe metindeki üst rakamlara karşılık gelir.":(list.length>1?"Die Suren "+list.join(", ")+" sind abgeschlossen.":"Sure "+s[0]+" ist abgeschlossen.")+" Hier sind die Erklärungen zu ihren Versen. Die Nummern gehören zu den Hochzahlen im türkischen Text."}</div>
- <div class="seg" role="group" aria-label="${tt("Sprache der Erklärungen","Açıklama dili")}"><button data-l="de" aria-pressed="${de}">${tt("Deutsch","Almanca")}</button><button data-l="tr" aria-pressed="${!de}">Türkçe</button></div>
- ${items}${de&&anyN?`<p class="gfoot">${tt("Die deutschen Erklärungen sind aus dem Türkischen übersetzt.","Almanca açıklamalar Türkçeden çevrilmiştir.")}</p>`:""}</main></div>
+function renderReview(){const list=Array.isArray(S.review)?S.review:[S.review],sn=list[list.length-1],s=D.s[sn-1],de=S.noteLang==="de",open=renderReview.open||{};
+ const words=n=>{const gs=D.g.filter(g=>g[0]===n&&g[4].length),c=gs.reduce((a,g)=>a+g[4].length,0);if(!c)return"";
+  return `<details class="wx" data-wx="${n}"${open[n]||!SU?" open":""}><summary><span>${de?"Erklärungen zu einzelnen Wörtern":"Kelime açıklamaları"} (${c})</span></summary>${gs.map(g=>`<section class="card"><p class="lbl"><button class="ref" data-ref="${n}:${g[1]}">${de?(g[1]===g[2]?"Vers "+g[1]:"Verse "+g[1]+" bis "+g[2]):"Ayet "+g[1]+(g[1]===g[2]?"":"-"+g[2])}</button></p>${g[4].map(x=>`<div class="note"><span class="n">${x[0]}</span><p lang="${de&&x[2]?"de":"tr"}">${esc(de&&x[2]?x[2]:x[1])}</p></div>`).join("")}</section>`).join("")}${de?`<p class="gfoot">${tt("Aus dem Türkischen (Diyanet) übersetzt.","Türkçeden (Diyanet) çevrilmiştir.")}</p>`:""}</details>`};
+ const items=list.map(n=>`${list.length>1?`<h2 class="rvh">${n}. ${esc(sNm(D.s[n-1]))}</h2>`:""}${SU?`<section class="card"><p class="lbl"><span>${de?"Worum es in dieser Sure geht":"Bu sure ne anlatıyor"}</span></p>${sumHtml(n)}</section>`:""}${words(n)}`).join("");
+ app.innerHTML=`<div class="screen"><header class="top"><div class="top-in"><div class="sname"><h1>${list.length>1?tt("Suren abgeschlossen","Sureler tamamlandı"):tt("Sure "+sn+" abgeschlossen",sn+". sure tamamlandı")}</h1>${list.length>1?"":`<span class="vpos">${esc(sNm(s))}</span>`}</div></div></header>
+ <main class="wrap">${langSeg()}${items}${SU?`<p class="gfoot">${sumFoot()}</p>`:""}</main></div>
  <div class="act"><div class="act-in"><button class="btn sec icon" id="back" aria-label="${tt("Zurück","Geri")}">‹</button><button class="btn primary" id="next">${S.pos>=6236?tt("Fertig","Bitti"):pgMode()?tt("Weiter zu Seite "+pk(S.pos),"Sonraki sayfa: "+pk(S.pos)):tt("Weiter zu Sure "+(sn+1),(sn+1)+". sureye geç")}</button></div></div>${tabs()}`;
- $("#back").onclick=back;$("#next").onclick=()=>{S.review=0;anim=true;save();render();scrollTo(0,0)};
- document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.noteLang=b.dataset.l;save();renderReview();document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab))})}
+ $("#back").onclick=back;$("#next").onclick=()=>{S.review=0;renderReview.open={};anim=true;save();render();scrollTo(0,0)};
+ document.querySelectorAll("[data-wx]").forEach(d=>d.ontoggle=()=>{(renderReview.open=renderReview.open||{})[d.dataset.wx]=d.open});
+ document.querySelectorAll("main [data-l]").forEach(b=>b.onclick=()=>{S.noteLang=b.dataset.l;save();render()})}
 function renderList(){const cur=S.pos<D.v.length?loc(S.pos).s[0]:115;let o=0;
  const q=query.trim().toLowerCase(),bm=S.listMode==="marks",jz=S.listMode==="juz"&&!!M;
  let inner;
@@ -559,7 +593,8 @@ function renderProg(){const pct=S.pos/D.v.length*100,dates=Object.keys(S.days).f
  const ga=$("#ga");if(ga)ga.onclick=()=>{const days=Math.max(1,Math.ceil((new Date(S.goalDate+"T12:00")-t)/864e5));if(pgMode()){S.perPage=Math.max(1,Math.min(40,Math.ceil((S.pos>=6236?0:605-M[S.pos][0])/days)));save();toast(tt("Tagesziel: "+S.perPage+" Seiten","Günlük hedef: "+S.perPage+" sayfa"));renderProg();return}S.perDay=Math.max(1,Math.min(100,Math.ceil((6236-S.pos)/days)));save();toast(tt("Tagesziel: "+S.perDay+" Verse","Günlük hedef: "+S.perDay+" ayet"));renderProg()};
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab))}
 function jumpSheet(n){const s=D.s[n-1],el=document.createElement("div");el.className="sheet";
- el.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="jh"><h3 id="jh">${tt(`Sure ${n} öffnen`,`${n}. sureyi aç`)}</h3><p>${isTR()?esc(sNm(s)):esc(s[1])+" ("+esc(s[2])+")"}. ${tt("Zum Nachlesen. Dein Lesefortschritt bleibt unverändert.","Göz atmak için. Okuma ilerlemen değişmez.")}</p>
+ el.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="jh" style="max-height:88vh;overflow:auto"><h3 id="jh">${tt(`Sure ${n} öffnen`,`${n}. sureyi aç`)}</h3><p>${isTR()?esc(sNm(s)):esc(s[1])+" ("+esc(s[2])+")"}. ${tt("Zum Nachlesen. Dein Lesefortschritt bleibt unverändert.","Göz atmak için. Okuma ilerlemen değişmez.")}</p>
+ ${SU?`<p class="sumc" style="font-size:var(--tx-size)">${esc(SU[n-1][isTR()?1:0][0])}</p><button class="link" style="align-self:flex-start;padding:4px 0" data-sum="${n}">${tt("Ganze Zusammenfassung","Özetin tamamı")}</button>`:""}
  <label class="row" style="padding:0;border:0"><span class="grow">${tt("Ab Vers","Başlangıç ayeti")}</span><span class="step"><button type="button" id="vm" aria-label="${tt("weniger","azalt")}">−</button><output id="vv">1</output><button type="button" id="vp" aria-label="${tt("mehr","artır")}">+</button></span></label>
  <button class="btn primary" id="jy">${tt("Öffnen","Aç")}</button><button class="btn sec" id="jn">${tt("Abbrechen","Vazgeç")}</button></div>`;
  document.body.appendChild(el);let v=1;const upd=()=>{$("#vv").textContent=v};
@@ -592,7 +627,7 @@ function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class=
  <button class="row" id="reset"><span class="grow danger">${tt("Fortschritt zurücksetzen","İlerlemeyi sıfırla")}</span></button></div>
  <p class="gfoot">${tt("Beim Sichern öffnet sich das Teilen-Menü. Wähle „In Dateien sichern“ und dort iCloud Drive, dann ist die Sicherung auch in der Cloud. Lesezeichen, Notizen und Lesetage sind mit drin.","Yedeklerken paylaşma menüsü açılır. „Dosyalar’a Kaydet“i ve orada iCloud Drive’ı seç, böylece yedek bulutta da olur. Yer imleri, notlar ve okuma günleri de dahildir.")}</p></div>
  <div><p class="ghead">${tt("Quellen","Kaynaklar")}</p><div class="group"><div class="row"><span class="grow smeta" style="font-size:14px">${tt("Arabischer Text und Lautschrift: Tanzil / quran-api. Türkisch und Erklärungen: Diyanet Kur'an-ı Kerim Meali. Deutsch: Max Henning. Mazedonisch (lateinisch): Hasan Gilo. Seitenzahlen und Cüz: Diyanet-Mushaf. Rezitation: islamic.network / everyayah.com. Arabisch in türkischer Schreibweise: Diyanet-Mushaf (alperenugus/Kuran, CC BY 4.0). Schriften: Shaikh Hamdullah Mushaf (Diyanet) und KFGQPC Uthmanic Hafs (King Fahd Complex) nur aus deiner Inhaltsdatei, Amiri und Scheherazade (SIL, OFL).","Arapça metin ve okunuş: Tanzil / quran-api. Türkçe meal ve açıklamalar: Diyanet Kur'an-ı Kerim Meali. Almanca: Max Henning. Makedonca (Latin harfli): Hasan Gilo. Sayfa ve cüz numaraları: Diyanet Mushafı. Tilavet: islamic.network / everyayah.com. Türk imlasıyla Arapça: Diyanet Mushafı (alperenugus/Kuran, CC BY 4.0). Yazı tipleri: Şeyh Hamdullah Mushafı (Diyanet) ve KFGQPC Uthmanic Hafs (Kral Fahd Kompleksi) yalnızca içerik dosyandan, Amiri ve Scheherazade (SIL, OFL).")}</span></div></div></div>
- <p class="gfoot" style="text-align:center">${tt("App-Version","Uygulama sürümü")} 20</p></main></div>${tabs()}`;
+ <p class="gfoot" style="text-align:center">${tt("App-Version","Uygulama sürümü")} 21</p></main></div>${tabs()}`;
  $("#dm").onclick=()=>setDay(-1);$("#dp").onclick=()=>setDay(1);
  document.querySelectorAll("[data-lay]").forEach(c=>c.onchange=()=>{S.layers[c.dataset.lay]=c.checked?1:0;save()});
  document.querySelectorAll("#fs [data-v]").forEach(b=>b.onclick=()=>{S.font=b.dataset.v;save();renderSet()});
@@ -698,6 +733,7 @@ function shareSheet(p){const L=loc(p),el=document.createElement("div");el.classN
  if(D)await loadFonts();
  try{const r=await fetch("meta.json");const j=await r.json();if(j.m&&j.m.length===6236)M=j.m}catch(e){}
  try{const r=await fetch("align.json");const j=await r.json();if(j.d&&j.d.length===6236)AL=j}catch(e){}
+ try{const r=await fetch("sura.json");const j=await r.json();if(j.s&&j.s.length===114)SU=j.s}catch(e){}
  render()})();
 </script>
 </body>
