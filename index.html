@@ -56,6 +56,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .lbl{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
 .ar{font-family:var(--ar);font-size:var(--ar-size);line-height:2.05;direction:rtl;text-align:right;margin:0;word-spacing:.04em;font-feature-settings:"calt","liga"}
 .lk{white-space:nowrap}
+.ln,.la{display:block}.la{white-space:nowrap}.ms{position:absolute;visibility:hidden;white-space:nowrap;top:0;right:0}
+.ar[data-ps]{position:relative}
+.lt{display:none;direction:ltr;text-align:right;white-space:nowrap;word-spacing:normal;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;font-size:var(--tx-size);line-height:1.35;color:var(--accent);margin:-.15em 0 .75em}
+.lt.wr{white-space:normal}.lt em{font-style:normal;opacity:.6}
+.il .lt{display:block}
+.ltb{font-size:16px!important;font-weight:700;letter-spacing:-.01em;flex:none}
+.sheet .ar{color:var(--fg)}
+.btn.ltb[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .tie{position:relative;display:inline-block;width:0}.tie:after{content:"";position:absolute;right:.02em;bottom:-.34em;width:.42em;height:.17em;border-bottom:2px solid var(--gold);border-radius:0 0 50% 50%}
 .ar .end{color:var(--gold);white-space:nowrap}
 .lat{color:var(--accent);margin:0;font-size:calc(var(--tx-size) + 1px);line-height:1.6}
@@ -206,7 +214,7 @@ input[type=time]{background:var(--card2);border:0;border-radius:8px;padding:6px 
 const KEY="vfv.state.v1";
 const FONTS={hamd:{css:'"QHamd",serif',name:["Türkisch","Türk"],desc:["Shaikh Hamdullah Mushaf (Diyanet), türkische Schreibweise","Şeyh Hamdullah Mushafı (Diyanet), Türk imlası"],tr:1},hafs:{css:'"QHafs",serif',name:["Medina","Medine"],desc:["KFGQPC Uthmanic Hafs, Medina-Schreibweise","KFGQPC Uthmanic Hafs, Medine imlası"]},amiri:{css:'"QAmiri",serif',name:["Klassisch","Klasik"],desc:["Amiri Quran, Medina-Schreibweise","Amiri Quran, Medine imlası"]},sch:{css:'"QSch",serif',name:["Schlicht","Sade"],desc:["Scheherazade New, Medina-Schreibweise","Scheherazade New, Medine imlası"]}};
 const TRL=(navigator.language||"").toLowerCase().startsWith("tr");
-const DEF={pos:0,perDay:5,streak:0,lastDate:"",today:"",n:0,layers:{ar:1,lat:1,tr:1,de:1,mk:1},review:0,noteLang:TRL?"tr":"de",font:"hamd",fontMig:1,arSize:30,txSize:17,theme:"system",time:"07:30",tab:"read",installHint:1,days:{},marks:{},reciter:"alafasy",focus:0,lastBackup:0,goalDate:"",listMode:"suren",sq:"",sLang:TRL?"tr":"de",lang:TRL?"tr":"de",mode:"vers",perPage:1,pgView:"mushaf",np:0,pg:{},shr:{ar:1,lat:0,tr:1,de:1,mk:0,fmt:"story",th:"creme"}};
+const DEF={pos:0,perDay:5,streak:0,lastDate:"",today:"",n:0,layers:{ar:1,lat:1,tr:1,de:1,mk:1},review:0,noteLang:TRL?"tr":"de",font:"hamd",fontMig:1,arSize:30,txSize:17,theme:"system",time:"07:30",tab:"read",installHint:1,days:{},marks:{},reciter:"alafasy",focus:0,lastBackup:0,goalDate:"",latPos:"line",pgLat:0,listMode:"suren",sq:"",sLang:TRL?"tr":"de",lang:TRL?"tr":"de",mode:"vers",perPage:1,pgView:"mushaf",np:0,pg:{},shr:{ar:1,lat:0,tr:1,de:1,mk:0,fmt:"story",th:"creme"}};
 let BR=null,BRhl=-1;
 let S=load(),D=null,M=null,view=S.tab||"read",anim=false,query="",reveal=0,audio=null,playing=-1;
 const $=s=>document.querySelector(s),app=$("#app");
@@ -324,13 +332,51 @@ function metaLine(pos){if(!M)return"";const m=M[pos];return `<div class="meta"><
 const WASL=/^(?:\u0671|\u0627(?![\u064b-\u0657\u065c-\u065f\u0670\u06e1\u06e5\u06e6\u06ea\u06ec\u08f0-\u08f2]))/,STOP=/[\u06d6-\u06d8\u06da\u06db]$/;
 function arChains(t){const out=[];for(const w of t.split(" ")){const l=out[out.length-1];if(l&&WASL.test(w)&&!STOP.test(l[l.length-1]))l.push(w);else out.push([w])}return out}
 function arHtml(t){return arChains(t).map(c=>c.length>1?`<span class="lk">${esc(c.join(" "))}</span>`:esc(c[0])).join(" ")}
-function fitAr(){document.querySelectorAll(".ar").forEach(p=>{const cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(W<=0)return;
+function fitAr(){document.querySelectorAll(".ar[data-ps]").forEach(layoutAr);document.querySelectorAll(".ar:not([data-ps])").forEach(p=>{const cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(W<=0)return;
  p.querySelectorAll("[data-lk]").forEach(e=>{const s=document.createElement("span");s.className="lk";s.textContent=e.dataset.lk;e.replaceWith(s)});
  p.querySelectorAll(".lk").forEach(e=>{if(e.offsetWidth<=W)return;const full=e.textContent;let ws=full.split(" ");const box=document.createElement("span");box.dataset.lk=full;e.replaceWith(box);
   while(ws.length){const s=document.createElement("span");s.className="lk";box.append(s);let k=ws.length;for(;k>0;k--){s.textContent=ws.slice(0,k).join(" ");if(k===1||s.offsetWidth<=W)break}
    ws=ws.slice(k);if(ws.length){s.insertAdjacentHTML("beforeend",'<i class="tie" aria-hidden="true"></i>');box.append(" ")}}})})}
 let fitT;addEventListener("resize",()=>{clearTimeout(fitT);fitT=setTimeout(fitAr,120)});
 if(document.fonts)document.fonts.addEventListener("loadingdone",()=>fitAr());
+/* Zeilenweise Lautschrift: eigener Umbruch, damit jede arabische Zeile ihre Lautschrift kennt */
+let AL=null;const ALC="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function latTok(s){const o=[];for(const t of s.trim().split(/\s+/)){if(o.length&&!/\p{L}/u.test(t.replace(/\([^)]*\)/g,"")))o[o.length-1]+=" "+t;else o.push(t)}return o}
+function verseWords(p){const v=D.v[p],ws=arText(v).trim().split(/\s+/),L=loc(p),out=ws.map((t,i)=>({t,p,lat:"",u:1,j:i>0&&WASL.test(t)&&!STOP.test(ws[i-1])}));
+ let ok=false;if(AL){const enc=(curFont()!=="hamd"&&AL.m[p])||AL.d[p],un=[...enc].map(c=>{const i=ALC.indexOf(c);return[Math.floor(i/6)+1,i%6+1]}),tk=latTok(v[1]);
+  if(un.reduce((a,x)=>a+x[0],0)===ws.length&&un.reduce((a,x)=>a+x[1],0)===tk.length){ok=true;let a=0,b=0;for(const[n,m]of un){out[a].lat=tk.slice(b,b+m).join(" ");for(let k=1;k<n;k++){out[a+k].u=0;out[a+k].j=true}a+=n;b+=m}}}
+ if(!ok)out[out.length-1].lat=v[1];
+ if(M&&M[p][2])out.push({t:"۩",p,lat:"",u:0,j:true,x:1});
+ out.push({t:"﴿"+AR(L.v)+"﴾",p,lat:"",u:0,j:true,x:1,end:1});return out}
+function latShown(){if(view==="read"&&pgMode()&&S.pgView!=="list")return!!S.pgLat;if(view==="read"&&!pgMode()&&S.focus)return!!S.layers.lat&&reveal>=1;return!!S.layers.lat}
+function latLine(){return S.latPos!=="block"&&!!AL&&!!S.layers.ar}
+function layoutAr(el){const cs=getComputedStyle(el),W=el.clientWidth*.99-1,fs=parseFloat(cs.fontSize),mus=el.classList.contains("mushaf");if(W<=0)return;
+ const w=el.dataset.ps.split(",").flatMap(p=>verseWords(+p));
+ el.innerHTML=`<span class="ms">${w.map(x=>`<span${x.end?' class="end"':""}>${esc(x.t)}</span>`).join(" ")}</span>`;
+ const rc=[...el.firstChild.children].map(e=>e.getBoundingClientRect());w.forEach((x,i)=>x.w=rc[i].width);const sp=w.length>1?Math.max(0,rc[0].left-rc[1].right):0;
+ const width=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=w[i].w+(i>a?sp:0);return s};
+ const lines=[];let st=0,i=0;
+ while(i<w.length){let e=i+1;while(e<w.length&&w[e].j)e++;
+  if(width(st,e)<=W){i=e;continue}
+  if(st<i){lines.push([st,i]);st=i;continue}
+  // Kette länger als eine Zeile: möglichst an einer Wortgrenze der Lautschrift teilen
+  let k=st+1;while(k<e&&width(st,k+1)<=W)k++;let c=k;while(c>st+1&&!(w[c].u&&!w[c].x))c--;if(!(w[c].u&&!w[c].x)||c<=st)c=k;if(w[c].x&&c<=st)c=st+1;lines.push([st,c]);st=c;i=c}
+ if(st<w.length)lines.push([st,w.length]);
+ const cls=p=>"av"+(playing===p?" pl":"")+(BRhl===p?" hl":"")+(S.marks[p]?" mk":"");
+ el.innerHTML=lines.map(([a,b],n)=>{let ar="",g=a;while(g<b){let q=g;while(q<b&&w[q].p===w[g].p)q++;const s=w.slice(g,q).map(x=>x.end?`<span class="end">${x.t}</span>`:esc(x.t)).join(" ");ar+=(g>a?" ":"")+(mus?`<span class="${cls(w[g].p)}" data-av="${w[g].p}">${s}</span>`:s);g=q}
+  const tie=b<w.length&&w[b].j&&!w[b].x?'<i class="tie" aria-hidden="true"></i>':"",slack=W-width(a,b),gp=b-a-1,ex=mus&&n<lines.length-1&&gp>0&&slack/gp<fs*.6?slack/gp:0;
+  const lt=w.slice(a,b).map(x=>x.lat).filter(Boolean).join(" ");
+  return `<span class="ln"><span class="la"${ex?` style="word-spacing:calc(.04em + ${ex.toFixed(2)}px)"`:""}>${ar}${tie}</span>${lt?`<span class="lt" lang="tr">${latHtml([0,lt])}</span>`:""}</span>`}).join("");
+ fitLt(el)}
+function fitLt(el){const on=el.closest(".sheet-in")?!!S.layers.lat&&latLine():latShown()&&(el.classList.contains("mushaf")?!!AL:latLine());el.classList.toggle("il",on);if(!on)return;
+ const L=[...el.querySelectorAll(".lt")];L.forEach(e=>{e.style.fontSize="";e.classList.remove("wr")});const m=L.map(e=>[e.scrollWidth,e.clientWidth]),b=S.txSize,mn=Math.min(b,12.5);
+ L.forEach((e,i)=>{const[sw,cw]=m[i];if(sw>cw+1){const f=b*cw/sw*.985;e.style.fontSize=Math.max(mn,f)+"px";if(f<mn)e.classList.add("wr")}})}
+function keepLine(fn){const q=()=>[...document.querySelectorAll("#rd .ln")],a=q(),i=a.findIndex(e=>e.getBoundingClientRect().bottom>90);if(i<0||scrollY<40)return fn();const y=a[i].getBoundingClientRect().top;fn();const n=q()[i];if(n)scrollBy(0,n.getBoundingClientRect().top-y)}
+function latBtn(){return D&&AL!==undefined?`<button class="btn sec icon ltb" id="ltb" aria-pressed="${latShown()}" aria-label="${tt("Lautschrift ein oder aus","Okunuşu aç veya kapat")}">abc</button>`:""}
+function wireLat(){const b=$("#ltb");if(!b)return;b.onclick=()=>{const mus=pgMode()&&S.pgView!=="list";
+ if(mus)S.pgLat=S.pgLat?0:1;else if(!pgMode()&&S.focus){if(!S.layers.lat){S.layers.lat=1;reveal=Math.max(1,reveal)}else reveal=reveal>=1?0:1}else S.layers.lat=S.layers.lat?0:1;save();
+ keepLine(()=>{if((mus||latLine())&&!(S.focus&&!pgMode())){document.querySelectorAll("#rd .ar[data-ps]").forEach(fitLt);b.setAttribute("aria-pressed",latShown())}else render()})}}
+app.addEventListener("click",e=>{const a=e.target.closest(".av[data-av]");if(a)verseSheet(+a.dataset.av)});
 function suraHead(s){return `<div class="bism-head"><div class="sn">${tt("Sure","Sure")} ${s[0]} · ${esc(sTr(s))} · ${s[4]} ${tt("Verse","Ayet")}</div><div class="ornament"></div>${s[0]!==1&&s[0]!==9?`<p class="ar" lang="ar">${arHtml(arText(D.v[0]))}</p>`:""}</div>`}
 function trHtml(g){return `${esc(g[3]).replace(/\[(\d+)\]/g,"<sup>$1</sup>")}${g[1]!==g[2]?`<span class="grp" style="display:block">${tt(`Gemeinsam übersetzt: Verse ${g[1]} bis ${g[2]}`,`Birlikte çevrildi: ${g[1]}-${g[2]}. ayetler`)}</span>`:""}`}
 function latHtml(v){return esc(v[1]).replace(/\(([^)]*)\)/g,"<em>($1)</em>")}
@@ -341,16 +387,16 @@ function renderPage(){const cp=BR!==null?BR:S.pos;const pct=S.pos/6236*100,np=S.
   top=`<div class="sname"><h1>${pg?`${tt("Seite","Sayfa")} ${pg} <span class="tr">/ 604</span>`:tt("Eröffnungsseite","Açılış sayfası")}</h1><span class="vpos">${A.s[0]}:${A.v} – ${B.s[0]}:${B.v}</span></div><div class="meta"><span>${esc(names)}</span><span>·</span><span>Cüz ${M[cp][1]}</span>${st<cp?`<span>·</span><span>${tt("Rest der Seite","Sayfanın kalanı")}</span>`:""}</div>`;
   const cont=playing>=0&&contEnd>0,mv=S.pgView!=="list";
   body+=`<div class="pbar"><div class="seg" role="group" id="pv"><button data-v="mushaf" aria-pressed="${mv}">Mushaf</button><button data-v="list" aria-pressed="${!mv}">${tt("Übersetzung","Meal")}</button></div><button class="pbtn" id="pplay" aria-pressed="${cont}" aria-label="${cont?tt("Stopp","Durdur"):tt("Seite anhören","Sayfayı dinle")}">${cont?IC.pause+`<span class="pt">${tt("Stopp","Durdur")}</span>`:IC.play+`<span class="pt">${tt("Anhören","Dinle")}</span>`}</button></div>`;
-  if(mv){let para=[];const flush=()=>{if(para.length){body+=`<section class="card"><p class="ar mushaf" lang="ar">${para.join(" ")}</p></section>`;para=[]}};
+  if(mv){let para=[];const flush=()=>{if(para.length){body+=`<section class="card"><p class="ar mushaf" lang="ar" data-ps="${para.join(",")}"></p></section>`;para=[]}};
    for(let p=cp;p<end;p++){const L=loc(p);if(L.v===1){flush();body+=suraHead(L.s)}
-    para.push(`<span class="av${playing===p?" pl":""}${BRhl===p?" hl":""}${S.marks[p]?" mk":""}" data-av="${p}">${arHtml(arText(D.v[p]))}${M[p][2]?" ۩":""} <span class="end">﴿${AR(L.v)}﴾</span></span>`)}
+    para.push(p)}
    flush();body+=`<p class="gfoot">${tt("Tippe auf einen Vers, um Lautschrift und Übersetzung zu sehen.","Okunuşu ve meali görmek için bir ayete dokun.")}</p>`}
   else{const seen=new Set();
    for(let p=cp;p<end;p++){const L=loc(p),v=D.v[p],g=D.g[v[3]],mk=S.marks[p];if(L.v===1)body+=suraHead(L.s);
     let c=`<div class="cardtop"><span class="vref">${L.s[0]}:${L.v}${M[p][2]?" · "+tt("Secde","Secde"):""}</span><span style="display:flex;gap:8px"><button class="ibtn" data-pp="${p}" aria-label="${tt("Vers abspielen","Ayeti dinle")}" aria-pressed="${playing===p}">${playing===p?IC.pause:IC.play}</button><button class="ibtn" data-sh="${p}" aria-label="${tt("Teilen","Paylaş")}">${IC.share}</button><button class="ibtn${mk&&mk.note?" on":""}" data-nt="${p}" aria-label="${tt("Notiz","Not")}">${IC.note}</button><button class="ibtn${mk?" on":""}" data-bm="${p}" aria-label="${tt("Lesezeichen","Yer imi")}">${mk?IC.marked:IC.mark}</button></span></div>`;
-    if(lay.ar)c+=`<p class="ar" lang="ar">${arHtml(arText(v))} <span class="end">﴿${AR(L.v)}﴾</span></p>`;
+    if(lay.ar)c+=`<p class="ar" lang="ar" data-ps="${p}"></p>`;
     if(mk&&mk.note)c+=`<p class="txt"><i class="tg">${tt("NOTIZ","NOT")}</i>${esc(mk.note)}</p>`;
-    if(lay.lat)c+=`<p class="lat">${latHtml(v)}</p>`;
+    if(lay.lat&&!latLine())c+=`<p class="lat">${latHtml(v)}</p>`;
     if(lay.tr&&!seen.has(v[3])){seen.add(v[3]);c+=`<p class="txt" lang="tr"><i class="tg">TR</i>${trHtml(g)}</p>`}
     if(lay.de)c+=`<p class="txt" lang="de"><i class="tg">${tt("DE","ALM")}</i>${esc(v[2])}</p>`;
     if(lay.mk&&v[5])c+=`<p class="txt" lang="mk"><i class="tg">MK</i>${esc(v[5])}</p>`;
@@ -360,23 +406,22 @@ function renderPage(){const cp=BR!==null?BR:S.pos;const pct=S.pos/6236*100,np=S.
  app.innerHTML=`<div class="screen"><header class="top"><div class="top-in"><div class="hrow">${archSvg(pct)}<div class="sname" style="display:block">${top}</div></div>
   <div class="chips"><span class="chip${goal?" ok":""}">${tt("Heute","Bugün")} <b>${np}/${S.perPage}</b> ${tt(S.perPage===1?"Seite":"Seiten","sayfa")}</span><span class="chip"><b>${curStreak()}</b> ${tt(curStreak()===1?"Tag in Folge":"Tage in Folge","gün üst üste")}</span><span class="chip"><b>${pct.toFixed(1).replace(".",",")} %</b></span></div>
  </div></header><main class="wrap" id="rd">${BR!==null?brBanner():installHint()}${backupDue()?`<div class="banner">${tt("Deine letzte Sicherung ist über eine Woche her.","Son yedeğin bir haftadan eski.")} <button class="link" id="bk">${tt("Jetzt sichern","Şimdi yedekle")}</button></div>`:""}${goal&&cp<6236?`<div class="banner">${tt("Tagesziel erreicht. Du kannst weiterlesen oder morgen fortfahren.","Günlük hedefe ulaştın. Okumaya devam edebilir ya da yarın sürdürebilirsin.")}</div>`:""}${body}</main></div>
- <div class="act"><div class="act-in"><button class="btn sec icon" id="back" aria-label="${tt("Eine Seite zurück","Bir sayfa geri")}" ${cp?"":"disabled"}>‹</button><button class="btn primary" id="done" ${cp<6236&&!(BR!==null&&pgEnd(cp)>=6236)?"":"disabled"}>${BR!==null?tt("Nächste Seite","Sonraki sayfa")+" ›":tt("Seite gelesen","Sayfayı okudum")}</button></div></div>${tabs()}`;
+ <div class="act"><div class="act-in"><button class="btn sec icon" id="back" aria-label="${tt("Eine Seite zurück","Bir sayfa geri")}" ${cp?"":"disabled"}>‹</button>${latBtn()}<button class="btn primary" id="done" ${cp<6236&&!(BR!==null&&pgEnd(cp)>=6236)?"":"disabled"}>${BR!==null?tt("Nächste Seite","Sonraki sayfa")+" ›":tt("Seite gelesen","Sayfayı okudum")}</button></div></div>${tabs()}`;
  $("#done").onclick=done;$("#back").onclick=back;
  const ix=$("#ihx");if(ix)ix.onclick=()=>{S.installHint=0;save();render()};
  const bk=$("#bk");if(bk)bk.onclick=exportProg;
  document.querySelectorAll("#pv [data-v]").forEach(b=>b.onclick=()=>{S.pgView=b.dataset.v;save();render()});
  const pp=$("#pplay");if(pp)pp.onclick=()=>{if(playing>=0&&contEnd>0){stopAudio();render()}else toggleAudio(cp,end)};
- document.querySelectorAll("[data-av]").forEach(e=>e.onclick=()=>verseSheet(+e.dataset.av));
  document.querySelectorAll("[data-pp]").forEach(b=>b.onclick=()=>toggleAudio(+b.dataset.pp));
  document.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>noteSheet(+b.dataset.nt));
  document.querySelectorAll("[data-sh]").forEach(b=>b.onclick=()=>shareSheet(+b.dataset.sh));
  document.querySelectorAll("[data-bm]").forEach(b=>b.onclick=()=>toggleMark(+b.dataset.bm));
- brWire();swipe($("#rd"))}
+ brWire();wireLat();swipe($("#rd"))}
 function toggleMark(p){if(S.marks[p])delete S.marks[p];else S.marks[p]={t:Date.now(),note:""};save();render();toast(S.marks[p]?tt("Lesezeichen gesetzt","Yer imi eklendi"):tt("Lesezeichen entfernt","Yer imi kaldırıldı"))}
 function verseSheet(p){const L=loc(p),v=D.v[p],g=D.g[v[3]],lay=S.layers,mk=S.marks[p],el=document.createElement("div");el.className="sheet";
  el.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true" style="max-height:85vh;overflow:auto"><div class="cardtop"><h3 style="margin:0">${L.s[0]}:${L.v} · ${esc(sNm(L.s))}</h3><span style="display:flex;gap:8px"><button class="ibtn" id="vsp" aria-label="${tt("Vers abspielen","Ayeti dinle")}">${IC.play}</button><button class="ibtn" id="vss" aria-label="${tt("Teilen","Paylaş")}">${IC.share}</button><button class="ibtn${mk?" on":""}" id="vsb" aria-label="${tt("Lesezeichen","Yer imi")}">${mk?IC.marked:IC.mark}</button></span></div>
- <p class="ar" lang="ar">${arHtml(arText(v))} <span class="end">﴿${AR(L.v)}﴾</span></p>
- ${lay.lat?`<p class="lat">${latHtml(v)}</p>`:""}${lay.tr?`<p class="txt" lang="tr" style="margin-top:10px"><i class="tg">TR</i>${trHtml(g)}</p>`:""}${lay.de?`<p class="txt" lang="de" style="margin-top:10px"><i class="tg">${tt("DE","ALM")}</i>${esc(v[2])}</p>`:""}${lay.mk&&v[5]?`<p class="txt" lang="mk" style="margin-top:10px"><i class="tg">MK</i>${esc(v[5])}</p>`:""}
+ <p class="ar" lang="ar" data-ps="${p}"></p>
+ ${lay.lat&&!latLine()?`<p class="lat">${latHtml(v)}</p>`:""}${lay.tr?`<p class="txt" lang="tr" style="margin-top:10px"><i class="tg">TR</i>${trHtml(g)}</p>`:""}${lay.de?`<p class="txt" lang="de" style="margin-top:10px"><i class="tg">${tt("DE","ALM")}</i>${esc(v[2])}</p>`:""}${lay.mk&&v[5]?`<p class="txt" lang="mk" style="margin-top:10px"><i class="tg">MK</i>${esc(v[5])}</p>`:""}
  <button class="btn sec" id="vsn" style="margin-top:12px">${tt("Notiz","Not")}</button><button class="btn primary" id="vsx">${tt("Schließen","Kapat")}</button></div>`;
  document.body.appendChild(el);fitAr();const close=()=>el.remove();$("#vsx").onclick=close;el.onclick=e=>{if(e.target===el)close()};
  $("#vsp").onclick=()=>{close();toggleAudio(p)};$("#vsb").onclick=()=>{close();toggleMark(p)};$("#vsn").onclick=()=>{close();noteSheet(p)};$("#vss").onclick=()=>{close();shareSheet(p)}}
@@ -390,16 +435,16 @@ function renderRead(){const cp=BR!==null?BR:S.pos;const L=cp<D.v.length?loc(cp):
   const lay=S.layers,parts=[];
   if(L.v===1)parts.push(suraHead(s));
   const tools=`<div class="cardtop"><button class="ibtn" id="play" aria-label="${playing===cp?tt("Rezitation anhalten","Tilaveti durdur"):tt("Rezitation abspielen","Tilaveti dinle")}" aria-pressed="${playing===cp}">${playing===cp?IC.pause:IC.play}</button><span style="display:flex;gap:8px"><button class="ibtn" id="sh" aria-label="${tt("Teilen","Paylaş")}">${IC.share}</button><button class="ibtn${mk&&mk.note?" on":""}" id="nt" aria-label="${tt("Notiz","Not")}">${IC.note}</button><button class="ibtn${mk?" on":""}" id="bm" aria-label="${mk?tt("Lesezeichen entfernen","Yer imini kaldır"):tt("Lesezeichen setzen","Yer imi ekle")}">${mk?IC.marked:IC.mark}</button></span></div>`;
-  if(lay.ar)parts.push(`<section class="card" aria-label="${tt("Arabisch","Arapça")}">${tools}<p class="ar" lang="ar">${arHtml(arText(v))} <span class="end">﴿${AR(L.v)}﴾</span></p></section>`);
+  if(lay.ar)parts.push(`<section class="card" aria-label="${tt("Arabisch","Arapça")}">${tools}<p class="ar" lang="ar" data-ps="${cp}"></p></section>`);
   else parts.push(`<section class="card">${tools}</section>`);
   if(mk&&mk.note)parts.push(`<section class="card"><p class="lbl">${tt("Meine Notiz","Notum")}</p><p class="txt">${esc(mk.note)}</p></section>`);
   const tr=[];
-  if(lay.lat)tr.push([0,`<section class="card"><p class="lbl">${tt("Lautschrift","Okunuş")}</p><p class="lat">${esc(v[1]).replace(/\(([^)]*)\)/g,"<em>($1)</em>")}</p></section>`]);
+  if(lay.lat&&!latLine())tr.push([0,`<section class="card"><p class="lbl">${tt("Lautschrift","Okunuş")}</p><p class="lat">${esc(v[1]).replace(/\(([^)]*)\)/g,"<em>($1)</em>")}</p></section>`]);
   if(lay.tr)tr.push([1,`<section class="card"><p class="lbl"><span>Türkçe</span><span>Diyanet</span></p><p class="txt" lang="tr">${esc(g[3]).replace(/\[(\d+)\]/g,"<sup>$1</sup>")}</p>${g[1]!==g[2]?`<p class="grp">${tt(`Gemeinsam übersetzt: Verse ${g[1]} bis ${g[2]}`,`Birlikte çevrildi: ${g[1]}-${g[2]}. ayetler`)}</p>`:""}</section>`]);
   if(lay.de)tr.push([1,`<section class="card"><p class="lbl"><span>${tt("Deutsch","Almanca")}</span><span>Henning</span></p><p class="txt" lang="de">${esc(v[2])}</p></section>`]);
   if(lay.mk&&v[5])tr.push([1,`<section class="card"><p class="lbl"><span>${tt("Makedonski","Makedonca")}</span><span>Hasan Gilo</span></p><p class="txt" lang="mk">${esc(v[5])}</p></section>`]);
   if(S.focus){const step=reveal;tr.filter(x=>x[0]<step||(x[0]===0&&step>=1)).forEach(x=>{if((x[0]===0&&step>=1)||(x[0]===1&&step>=2))parts.push(x[1])});
-   const hasLat=tr.some(x=>x[0]===0),need=hasLat&&step<1?tt("Lautschrift zeigen","Okunuşu göster"):step<2?tt("Übersetzung zeigen","Meali göster"):"";
+   const hasLat=!!lay.lat,need=hasLat&&step<1?tt("Lautschrift zeigen","Okunuşu göster"):step<2?tt("Übersetzung zeigen","Meali göster"):"";
    if(need)parts.push(`<button class="reveal" id="rv">${need}</button>`)}
   else tr.forEach(x=>parts.push(x[1]));
   body=`<div class="verse${anim?" in":""}">${parts.join("")}</div>`}
@@ -408,13 +453,13 @@ function renderRead(){const cp=BR!==null?BR:S.pos;const L=cp<D.v.length?loc(cp):
  app.innerHTML=`<div class="screen"><header class="top"><div class="top-in"><div class="hrow">${archSvg(pct)}<div class="sname" style="display:block">${top}</div></div>
   <div class="chips"><span class="chip${goal?" ok":""}">${tt("Heute","Bugün")} <b>${nT}/${S.perDay}</b></span><span class="chip"><b>${curStreak()}</b> ${tt(curStreak()===1?"Tag in Folge":"Tage in Folge","gün üst üste")}</span><span class="chip"><b>${pct.toFixed(1).replace(".",",")} %</b></span></div>
  </div></header><main class="wrap" id="rd">${BR!==null?brBanner():installHint()}${backupDue()?`<div class="banner">${tt("Deine letzte Sicherung ist über eine Woche her.","Son yedeğin bir haftadan eski.")} <button class="link" id="bk">${tt("Jetzt sichern","Şimdi yedekle")}</button></div>`:""}${goal&&L?`<div class="banner">${tt("Tagesziel erreicht. Du kannst weiterlesen oder morgen fortfahren.","Günlük hedefe ulaştın. Okumaya devam edebilir ya da yarın sürdürebilirsin.")}</div>`:""}${body}</main></div>
- <div class="act"><div class="act-in"><button class="btn sec icon" id="back" aria-label="${tt("Ein Vers zurück","Bir ayet geri")}" ${cp?"":"disabled"}>‹</button><button class="btn primary" id="done" ${L&&!(BR!==null&&cp>=6235)?"":"disabled"}>${BR!==null?tt("Weiter","İleri")+" ›":tt("Gelesen","Okudum")}</button></div></div>${tabs()}`;
+ <div class="act"><div class="act-in"><button class="btn sec icon" id="back" aria-label="${tt("Ein Vers zurück","Bir ayet geri")}" ${cp?"":"disabled"}>‹</button>${latBtn()}<button class="btn primary" id="done" ${L&&!(BR!==null&&cp>=6235)?"":"disabled"}>${BR!==null?tt("Weiter","İleri")+" ›":tt("Gelesen","Okudum")}</button></div></div>${tabs()}`;
  $("#done").onclick=done;$("#back").onclick=back;
  const ix=$("#ihx");if(ix)ix.onclick=()=>{S.installHint=0;save();render()};
  const bk=$("#bk");if(bk)bk.onclick=exportProg;
  if(L){$("#play").onclick=()=>toggleAudio(cp);$("#bm").onclick=()=>{if(S.marks[cp])delete S.marks[cp];else S.marks[cp]={t:Date.now(),note:""};save();render();toast(S.marks[cp]?tt("Lesezeichen gesetzt","Yer imi eklendi"):tt("Lesezeichen entfernt","Yer imi kaldırıldı"))};
   $("#nt").onclick=()=>noteSheet(cp);$("#sh").onclick=()=>shareSheet(cp);const rv=$("#rv");if(rv)rv.onclick=()=>{reveal=S.layers.lat&&reveal<1?1:2;render()}}
- brWire();swipe($("#rd"))}
+ brWire();wireLat();swipe($("#rd"))}
 function swipe(el){if(!el)return;let x0=null,y0=0,t0=0;
  el.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
  el.addEventListener("touchend",e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
@@ -527,7 +572,7 @@ function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class=
  <div><p class="ghead">Sprache · Dil</p><div class="group"><div class="row" style="display:block">${seg("lg",[["de","Deutsch"],["tr","Türkçe"]],S.lang)}</div></div></div>
  <div><p class="ghead">${tt("Lesemodus und Tagesziel","Okuma şekli ve günlük hedef")}</p><div class="group">${M?`<div class="row" style="display:block">${seg("md",[["vers",tt("Vers für Vers","Ayet ayet")],["seite",tt("Seite für Seite","Sayfa sayfa")]],S.mode)}</div>`:""}<div class="row"><span class="grow">${pgMode()?tt("Seiten pro Tag","Günde sayfa"):tt("Verse pro Tag","Günde ayet")}</span><span class="step"><button id="dm" aria-label="${tt("weniger","azalt")}">−</button><output id="dv">${pgMode()?S.perPage:S.perDay}</output><button id="dp" aria-label="${tt("mehr","artır")}">+</button></span></div>
  <div class="row"><span class="grow">${tt("Voraussichtlich fertig","Tahmini bitiş")}</span><span class="val" id="dur">${finTxt()}</span></div></div>${M?`<p class="gfoot">${pgMode()?tt("Eine Seite hat im Schnitt etwa 10 Verse. 20 Seiten am Tag sind ein Cüz, damit bist du in 30 Tagen durch. Der Lernmodus gilt nur für Vers für Vers.","Bir sayfada ortalama 10 ayet vardır. Günde 20 sayfa bir cüz eder, böylece 30 günde hatim yaparsın. Öğrenme modu sadece ayet ayet okumada geçerlidir."):tt("Seite für Seite zeigt jeweils eine ganze Koranseite wie im Mushaf.","Sayfa sayfa okumada her seferinde mushaftaki gibi bütün bir sayfa gösterilir.")}</p>`:""}</div>
- <div><p class="ghead">${tt("Ebenen","Gösterilenler")}</p><div class="group">${L("ar",tt("Arabisch","Arapça"))}${L("lat",tt("Lautschrift","Okunuş"))}${L("tr",tt("Türkisch (Diyanet)","Türkçe (Diyanet)"))}${L("de",tt("Deutsch (Henning)","Almanca (Henning)"))}${D.v[0][5]?L("mk",tt("Mazedonisch (Hasan Gilo)","Makedonca (Hasan Gilo)")):""}</div></div>
+ <div><p class="ghead">${tt("Ebenen","Gösterilenler")}</p><div class="group">${L("ar",tt("Arabisch","Arapça"))}${L("lat",tt("Lautschrift","Okunuş"))}${L("tr",tt("Türkisch (Diyanet)","Türkçe (Diyanet)"))}${L("de",tt("Deutsch (Henning)","Almanca (Henning)"))}${D.v[0][5]?L("mk",tt("Mazedonisch (Hasan Gilo)","Makedonca (Hasan Gilo)")):""}${AL?`<div class="row" style="display:block"><span class="smeta">${tt("Lautschrift anzeigen","Okunuşun yeri")}</span>${seg("lp",[["line",tt("Unter jeder Zeile","Her satırın altında")],["block",tt("Als Block","Ayrı blok")]],S.latPos)}</div>`:""}</div></div>
  <div><p class="ghead">${tt("Lesen","Okuma")}</p><div class="group"><label class="row"><span class="grow">${tt("Lernmodus","Öğrenme modu")}<br><span class="smeta">${tt("Erst Arabisch lesen, dann Lautschrift und Übersetzung aufdecken","Önce Arapçasını oku, sonra okunuşu ve meali aç")}</span></span><input type="checkbox" class="switch" id="fo" ${S.focus?"checked":""}></label></div>
  <p class="gfoot">${tt("Wischen: nach links zum nächsten Vers, nach rechts zurück.","Kaydır: sola kaydırınca ileri, sağa kaydırınca geri.")}</p></div>
  <div><p class="ghead">${tt("Rezitation","Tilavet")}</p><div class="group">${Object.entries(RECITERS).map(([k,r])=>`<label class="row"><span class="grow">${r[0]}</span><input type="radio" name="rc" value="${k}" ${S.reciter===k?"checked":""} style="accent-color:var(--accent);width:20px;height:20px"></label>`).join("")}</div>
@@ -540,19 +585,20 @@ function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class=
  <div><p class="ghead">${tt("Erinnerung","Hatırlatma")}</p><div class="group"><div class="row"><span class="grow">${tt("Uhrzeit","Saat")}</span><input type="time" id="rt" value="${S.time}"></div>
  <button class="row" id="ics"><span class="grow" style="color:var(--accent)">${tt("Als täglichen Kalendereintrag hinzufügen","Günlük takvim etkinliği olarak ekle")}</span></button></div>
  <p class="gfoot">${tt("Für eine echte Mitteilung: Kurzbefehle-App → Automation → Neue Automation → Tageszeit (deine Uhrzeit, täglich, „Sofort ausführen“) → Aktion „Mitteilung anzeigen“ mit Text „Zeit für deine Verse“.","Gerçek bir bildirim için: Kestirmeler uygulaması → Otomasyon → Yeni Otomasyon → Günün Saati (saatin, her gün, „Hemen Çalıştır“) → „Bildirim Göster“ eylemi, metin „Ayetlerini okuma vakti“.")}</p></div>
- <div><p class="ghead">${tt("Daten","Veriler")}</p><div class="group"><div class="row"><span class="grow">${tt("Inhalte","İçerik")}</span><span class="val">${tt("geladen","yüklü")}</span></div>
+ <div><p class="ghead">${tt("Daten","Veriler")}</p><div class="group"><div class="row"><span class="grow">${tt("Inhalte","İçerik")}</span><span class="val">${tt("geladen, Stand","yüklü, sürüm")} ${D.data_version||1}</span></div>
  <label class="row file"><span class="grow" style="color:var(--accent)">${tt("Inhaltsdatei neu laden","İçerik dosyasını yeniden yükle")}</span><input type="file" id="imp" accept=".json,application/json"></label>
  <button class="row" id="exp"><span class="grow" style="color:var(--accent)">${tt("Fortschritt sichern","İlerlemeyi yedekle")}</span><span class="val">${S.lastBackup?new Date(S.lastBackup).toLocaleDateString(LOC()):tt("noch nie","hiç")}</span></button>
  <label class="row file"><span class="grow" style="color:var(--accent)">${tt("Fortschritt wiederherstellen","Yedekten geri yükle")}</span><input type="file" id="rst" accept=".json,application/json"></label>
  <button class="row" id="reset"><span class="grow danger">${tt("Fortschritt zurücksetzen","İlerlemeyi sıfırla")}</span></button></div>
  <p class="gfoot">${tt("Beim Sichern öffnet sich das Teilen-Menü. Wähle „In Dateien sichern“ und dort iCloud Drive, dann ist die Sicherung auch in der Cloud. Lesezeichen, Notizen und Lesetage sind mit drin.","Yedeklerken paylaşma menüsü açılır. „Dosyalar’a Kaydet“i ve orada iCloud Drive’ı seç, böylece yedek bulutta da olur. Yer imleri, notlar ve okuma günleri de dahildir.")}</p></div>
  <div><p class="ghead">${tt("Quellen","Kaynaklar")}</p><div class="group"><div class="row"><span class="grow smeta" style="font-size:14px">${tt("Arabischer Text und Lautschrift: Tanzil / quran-api. Türkisch und Erklärungen: Diyanet Kur'an-ı Kerim Meali. Deutsch: Max Henning. Mazedonisch (lateinisch): Hasan Gilo. Seitenzahlen und Cüz: Diyanet-Mushaf. Rezitation: islamic.network / everyayah.com. Arabisch in türkischer Schreibweise: Diyanet-Mushaf (alperenugus/Kuran, CC BY 4.0). Schriften: Shaikh Hamdullah Mushaf (Diyanet) und KFGQPC Uthmanic Hafs (King Fahd Complex) nur aus deiner Inhaltsdatei, Amiri und Scheherazade (SIL, OFL).","Arapça metin ve okunuş: Tanzil / quran-api. Türkçe meal ve açıklamalar: Diyanet Kur'an-ı Kerim Meali. Almanca: Max Henning. Makedonca (Latin harfli): Hasan Gilo. Sayfa ve cüz numaraları: Diyanet Mushafı. Tilavet: islamic.network / everyayah.com. Türk imlasıyla Arapça: Diyanet Mushafı (alperenugus/Kuran, CC BY 4.0). Yazı tipleri: Şeyh Hamdullah Mushafı (Diyanet) ve KFGQPC Uthmanic Hafs (Kral Fahd Kompleksi) yalnızca içerik dosyandan, Amiri ve Scheherazade (SIL, OFL).")}</span></div></div></div>
- <p class="gfoot" style="text-align:center">${tt("App-Version","Uygulama sürümü")} 19</p></main></div>${tabs()}`;
+ <p class="gfoot" style="text-align:center">${tt("App-Version","Uygulama sürümü")} 20</p></main></div>${tabs()}`;
  $("#dm").onclick=()=>setDay(-1);$("#dp").onclick=()=>setDay(1);
  document.querySelectorAll("[data-lay]").forEach(c=>c.onchange=()=>{S.layers[c.dataset.lay]=c.checked?1:0;save()});
  document.querySelectorAll("#fs [data-v]").forEach(b=>b.onclick=()=>{S.font=b.dataset.v;save();renderSet()});
  document.querySelectorAll("#th [data-v]").forEach(b=>b.onclick=()=>{S.theme=b.dataset.v;save();renderSet()});
  document.querySelectorAll("#lg [data-v]").forEach(b=>b.onclick=()=>{setLang(b.dataset.v);renderSet()});
+ document.querySelectorAll("#lp [data-v]").forEach(b=>b.onclick=()=>{S.latPos=b.dataset.v;save();renderSet()});
  document.querySelectorAll("#md [data-v]").forEach(b=>b.onclick=()=>{S.mode=b.dataset.v;S.review=0;stopAudio();reveal=0;save();renderSet()});
  $("#as").oninput=e=>{S.arSize=+e.target.value;applyLook();save()};$("#ts").oninput=e=>{S.txSize=+e.target.value;applyLook();save()};
  $("#rt").onchange=e=>{S.time=e.target.value||"07:30";save()};
@@ -651,6 +697,7 @@ function shareSheet(p){const L=loc(p),el=document.createElement("div");el.classN
  try{const d=await dbGet("content");if(valid(d))D=fixD(d)}catch(e){}
  if(D)await loadFonts();
  try{const r=await fetch("meta.json");const j=await r.json();if(j.m&&j.m.length===6236)M=j.m}catch(e){}
+ try{const r=await fetch("align.json");const j=await r.json();if(j.d&&j.d.length===6236)AL=j}catch(e){}
  render()})();
 </script>
 </body>
