@@ -58,9 +58,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .lk{white-space:nowrap}
 .ln,.la{display:block}.la{white-space:nowrap}.ms{position:absolute;visibility:hidden;white-space:nowrap;top:0;right:0}
 .ar[data-ps]{position:relative}
-.lt{display:none;direction:ltr;text-align:right;white-space:nowrap;word-spacing:normal;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;font-size:var(--tx-size);line-height:1.35;color:var(--accent);margin:-.15em 0 .75em}
+.lt{display:none;direction:ltr;text-align:right;white-space:nowrap;word-spacing:normal;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;font-size:var(--tx-size);line-height:calc(var(--tx-size)*1.35);color:var(--accent);margin:calc(var(--tx-size)*-.15) 0 calc(var(--tx-size)*.75);visibility:hidden;opacity:0;transition:opacity .15s}
 .lt.wr{white-space:normal}.lt em{font-style:normal;opacity:.6}
-.il .lt{display:block}
+.rs .lt{display:block}.il .lt{visibility:visible;opacity:1}
 .ltb{font-size:16px!important;font-weight:700;letter-spacing:-.01em;flex:none}
 .sheet .ar{color:var(--fg)}
 .btn.ltb[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
@@ -382,7 +382,9 @@ function layoutAr(el){const cs=getComputedStyle(el),W=el.clientWidth*.99-1,fs=pa
   const lt=w.slice(a,b).map(x=>x.lat).filter(Boolean).join(" ");
   return `<span class="ln"><span class="la"${ex?` style="word-spacing:calc(.04em + ${ex.toFixed(2)}px)"`:""}>${ar}${tie}</span>${lt?`<span class="lt" lang="tr">${latHtml([0,lt])}</span>`:""}</span>`}).join("");
  fitLt(el)}
-function fitLt(el){const on=el.closest(".sheet-in")?!!S.layers.lat&&latLine():latShown()&&(el.classList.contains("mushaf")?!!AL:latLine());el.classList.toggle("il",on);if(!on)return;
+function fitLt(el){const on=el.closest(".sheet-in")?!!S.layers.lat&&latLine():latShown()&&(el.classList.contains("mushaf")?!!AL:latLine());el.classList.toggle("il",on);
+ // Platz für die Lautschrift bleibt immer frei, damit beim Ein- und Ausblenden nichts verrutscht
+ const rs=on||(!el.closest(".sheet-in")&&!!AL&&S.latPos!=="block");el.classList.toggle("rs",rs);if(!rs)return;
  const L=[...el.querySelectorAll(".lt")];L.forEach(e=>{e.style.fontSize="";e.classList.remove("wr")});const m=L.map(e=>[e.scrollWidth,e.clientWidth]),b=S.txSize,mn=Math.min(b,12.5);
  L.forEach((e,i)=>{const[sw,cw]=m[i];if(sw>cw+1){const f=b*cw/sw*.985;e.style.fontSize=Math.max(mn,f)+"px";if(f<mn)e.classList.add("wr")}})}
 function keepLine(fn){const q=()=>[...document.querySelectorAll("#rd .ln")],a=q(),i=a.findIndex(e=>e.getBoundingClientRect().bottom>90);if(i<0||scrollY<40)return fn();const y=a[i].getBoundingClientRect().top;fn();const n=q()[i];if(n)scrollBy(0,n.getBoundingClientRect().top-y)}
@@ -627,7 +629,7 @@ function renderSet(){applyLook();const L=(k,l)=>`<label class="row"><span class=
  <button class="row" id="reset"><span class="grow danger">${tt("Fortschritt zurücksetzen","İlerlemeyi sıfırla")}</span></button></div>
  <p class="gfoot">${tt("Beim Sichern öffnet sich das Teilen-Menü. Wähle „In Dateien sichern“ und dort iCloud Drive, dann ist die Sicherung auch in der Cloud. Lesezeichen, Notizen und Lesetage sind mit drin.","Yedeklerken paylaşma menüsü açılır. „Dosyalar’a Kaydet“i ve orada iCloud Drive’ı seç, böylece yedek bulutta da olur. Yer imleri, notlar ve okuma günleri de dahildir.")}</p></div>
  <div><p class="ghead">${tt("Quellen","Kaynaklar")}</p><div class="group"><div class="row"><span class="grow smeta" style="font-size:14px">${tt("Arabischer Text und Lautschrift: Tanzil / quran-api. Türkisch und Erklärungen: Diyanet Kur'an-ı Kerim Meali. Deutsch: Max Henning. Mazedonisch (lateinisch): Hasan Gilo. Seitenzahlen und Cüz: Diyanet-Mushaf. Rezitation: islamic.network / everyayah.com. Arabisch in türkischer Schreibweise: Diyanet-Mushaf (alperenugus/Kuran, CC BY 4.0). Schriften: Shaikh Hamdullah Mushaf (Diyanet) und KFGQPC Uthmanic Hafs (King Fahd Complex) nur aus deiner Inhaltsdatei, Amiri und Scheherazade (SIL, OFL).","Arapça metin ve okunuş: Tanzil / quran-api. Türkçe meal ve açıklamalar: Diyanet Kur'an-ı Kerim Meali. Almanca: Max Henning. Makedonca (Latin harfli): Hasan Gilo. Sayfa ve cüz numaraları: Diyanet Mushafı. Tilavet: islamic.network / everyayah.com. Türk imlasıyla Arapça: Diyanet Mushafı (alperenugus/Kuran, CC BY 4.0). Yazı tipleri: Şeyh Hamdullah Mushafı (Diyanet) ve KFGQPC Uthmanic Hafs (Kral Fahd Kompleksi) yalnızca içerik dosyandan, Amiri ve Scheherazade (SIL, OFL).")}</span></div></div></div>
- <p class="gfoot" style="text-align:center">${tt("App-Version","Uygulama sürümü")} 21</p></main></div>${tabs()}`;
+ <p class="gfoot" style="text-align:center">${tt("App-Version","Uygulama sürümü")} 22</p></main></div>${tabs()}`;
  $("#dm").onclick=()=>setDay(-1);$("#dp").onclick=()=>setDay(1);
  document.querySelectorAll("[data-lay]").forEach(c=>c.onchange=()=>{S.layers[c.dataset.lay]=c.checked?1:0;save()});
  document.querySelectorAll("#fs [data-v]").forEach(b=>b.onclick=()=>{S.font=b.dataset.v;save();renderSet()});
